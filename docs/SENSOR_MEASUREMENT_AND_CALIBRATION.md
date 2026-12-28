@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 4 Fill Level Calculation Architecture Defined (Phase 4 Task 1) |
+| **Document Status** | Phase 4 Fill Level Calculation Implemented & Unit-Tested (Phase 4 Task 2) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -259,7 +259,7 @@ No fill-percentage or bin-status threshold fields exist on `MeasuredDistance`.
 
 ---
 
-## 9. Phase 4 Fill Level Calculation Architecture (Blueprint — Not Implemented Yet)
+## 9. Phase 4 Fill Level Calculation (Implemented in `backend/fill_level_calculator.py`)
 
 > **Scope Boundary:** Phase 4 converts validated, filtered Phase 3 `MeasuredDistance` outputs into `FillLevelResult` percentages (`0.0–100.0`). Status classification (`NORMAL`/`WARNING`/`FULL`), alerts, notifications, MQTT, SQLite, dashboard, and physical hardware remain strictly outside Phase 4.
 
@@ -298,7 +298,7 @@ Metadata (`bin_id`, `device_id`, `source`, `timestamp_utc`) is preserved verbati
 | Invalid `MeasuredDistance` (`is_valid=False` / `status != OK`) | `is_valid=False`, `fill_percent=None`, preserve `error_message` | Never generate a fill % from an invalid sensor reading |
 | Missing `filtered_distance_cm` (`None`) | `is_valid=False`, `fill_percent=None` | No filtered measurement available |
 | Non-finite `distance_cm` (`NaN` / `inf`) | `is_valid=False`, `fill_percent=None` | Guard against malformed input |
-| Zero, negative, or non-finite `bin_depth_cm` | Reject at config construction (`ValueError`) | Prevent division by zero / invalid geometry |
+| Zero, negative, or non-finite `bin_depth_cm` | Recorded in `invalid_bin_configs` per bin; calculation returns `is_valid=False`, `bin_depth_cm=None`, `fill_percent=None` | Isolates invalid bin configuration so correctly configured sibling bins continue operating |
 | Valid `distance_cm > bin_depth_cm` | **`is_valid=True`, `fill_percent=0.0` (clamped)** | Sensor validity and bin geometry are separate; reading above depth (e.g., slight angle/lid open) is clamped to `0%`, not turned into a sensor fault |
 | Distance below sensor valid min (`< 2.0 cm`) | Rejected upstream by Phase 3 `DistanceValidator` (`OUT_OF_RANGE`, `is_valid=False`) | Already prevented from producing a valid fill % |
 | Different bin depths across multiple bins | Independent per-bin `bin_depths_cm: dict[str, float]` | Supports heterogeneous bin fleets cleanly |

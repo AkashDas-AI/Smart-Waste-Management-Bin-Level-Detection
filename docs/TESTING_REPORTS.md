@@ -157,3 +157,13 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 
 - **Validation Type:** Architecture & specification review only — **no implementation tests executed** (no Phase 4 code written).
 - **Planned Test Coverage (Phase 4 Task 2):** `0%`, `50%`, `90%`, `100%` fill points, clamping when `distance_cm > bin_depth_cm` (`0.0%`), invalid `MeasuredDistance` propagation, missing/non-finite distance, invalid `bin_depth_cm` rejection, unknown `bin_id` handling, multi-bin independent depths, metadata preservation, and floating-point tolerance (`places=6`).
+
+### 2026-12-29 — Phase 4, Task 2: Fill Level Calculation Unit Test Report (Simulated)
+
+- **Test File:** `tests/test_fill_level_calculator.py`
+- **Command:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+- **Exit Code:** `0`
+- **Result:** **`Ran 55 tests in 0.007s — OK`** (`9` new Phase 4 tests + `46` Phase 2–3 regression tests)
+- **Compilation Check:** `py_compile` on `backend/__init__.py`, `backend/fill_level_calculator.py`, `tests/test_fill_level_calculator.py` → `exit code 0`
+- **Dependency Check:** `.\.venv\Scripts\python.exe -m pip check` → `No broken requirements found.` (`exit code 0`)
+- **Coverage Summary (`tests/test_fill_level_calculator.py`):** immutability/invariants, reference points (`100→0%`, `75→25%`, `50→50%`, `22→78%`, `10→90%`, `2→98%`), `distance > depth` clamped to `0.0%`, invalid `MeasuredDistance`, missing/`NaN`/`inf` filtered distance, per-bin invalid depth isolation (`0`, negative, `NaN`, `inf`), unknown `bin_id`, heterogeneous depths & unrounded precision, and metadata preservation. *(End-to-end Phase 4 integration scenarios not yet executed.)*

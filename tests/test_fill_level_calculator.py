@@ -176,6 +176,120 @@ class TestFillLevelCalculator(unittest.TestCase):
         self.assertEqual(res.timestamp_utc, ts)
         self.assertAlmostEqual(res.fill_percent or 0.0, 75.0, places=6)
 
+    def test_max_sensor_bound_and_depth_boundary_neighbors(self) -> None:
+        calc = FillLevelCalculator({"BIN-001": 100.0})
+        cases = [
+            (400.0, 0.0),
+            (100.001, 0.0),
+            (100.0, 0.0),
+            (99.999, 0.001),
+            (0.0, 100.0),
+        ]
+        for dist, expected in cases:
+            with self.subTest(dist=dist):
+                res = calc.calculate(_measured(filtered_cm=dist))
+                self.assertTrue(res.is_valid)
+                self.assertAlmostEqual(res.fill_percent or 0.0, expected, places=6)
+
+    def test_raw_distance_never_substituted_for_missing_filtered(self) -> None:
+        calc = FillLevelCalculator({"BIN-001": 100.0})
+        bad = _measured(
+            filtered_cm=None,
+            raw_cm=25.0,
+            is_valid=False,
+            status=SensorStatus.SENSOR_UNAVAILABLE,
+            error_message="Sensor offline.",
+        )
+        res = calc.calculate(bad)
+        self.assertFalse(res.is_valid)
+        self.assertIsNone(res.fill_percent)
+        self.assertIsNone(res.distance_cm)
+
+    def test_non_numeric_bool_and_empty_bin_id_configs_isolated(self) -> None:
+        calc = FillLevelCalculator(
+            {
+                "BIN-OK": 100.0,
+                "BIN-STR": "100",  # type: ignore[dict-item]
+                "BIN-NONE": None,  # type: ignore[dict-item]
+                "BIN-BOOL": True,  # type: ignore[dict-item]
+                "": 100.0,
+                "   ": 100.0,
+            }
+        )
+        self.assertEqual(calc.configured_bins, {"BIN-OK": 100.0})
+        self.assertIn("BIN-STR", calc.invalid_bin_configs)
+        self.assertIn("BIN-NONE", calc.invalid_bin_configs)
+        self.assertIn("BIN-BOOL", calc.invalid_bin_configs)
+        self.assertIn("''", calc.invalid_bin_configs)
+        self.assertIn("'   '", calc.invalid_bin_configs)
+
+        ok_res = calc.calculate(_measured(bin_id="BIN-OK", filtered_cm=30.0))
+        self.assertTrue(ok_res.is_valid)
+        self.assertAlmostEqual(ok_res.fill_percent or 0.0, 70.0, places=6)
+
+    def test_bypassed_status_mismatch_and_naive_timestamp(self) -> None:
+        calc = FillLevelCalculator({"BIN-001": 100.0})
+        mismatched = object.__new__(MeasuredDistance)
+        object.__setattr__(mismatched, "bin_id", "BIN-001")
+        object.__setattr__(mismatched, "device_id", "V-ESP32-01")
+        object.__setattr__(mismatched, "source", "virtual_esp32_hcsr04")
+        object.__setattr__(mismatched, "timestamp_utc", datetime.now(timezone.utc))
+        object.__setattr__(mismatched, "raw_distance_cm", 30.0)
+        object.__setattr__(mismatched, "filtered_distance_cm", 30.0)
+        object.__setattr__(mismatched, "is_valid", True)
+        object.__setattr__(mismatched, "status", SensorStatus.TIMEOUT)
+        object.__setattr__(mismatched, "filter_name", "median")
+        object.__setattr__(mismatched, "filter_window_size", 5)
+        object.__setattr__(mismatched, "filter_sample_count", 1)
+        object.__setattr__(mismatched, "error_message", None)
+        res = calc.calculate(mismatched)
+        self.assertFalse(res.is_valid)
+        self.assertIsNone(res.fill_percent)
+
+        naive = object.__new__(MeasuredDistance)
+        object.__setattr__(naive, "bin_id", "BIN-001")
+        object.__setattr__(naive, "device_id", "V-ESP32-01")
+        object.__setattr__(naive, "source", "virtual_esp32_hcsr04")
+        object.__setattr__(naive, "timestamp_utc", datetime(2026, 12, 29, 3, 18, 0))
+        object.__setattr__(naive, "raw_distance_cm", 30.0)
+        object.__setattr__(naive, "filtered_distance_cm", 30.0)
+        object.__setattr__(naive, "is_valid", True)
+        object.__setattr__(naive, "status", SensorStatus.OK)
+        object.__setattr__(naive, "filter_name", "median")
+        object.__setattr__(naive, "filter_window_size", 5)
+        object.__setattr__(naive, "filter_sample_count", 1)
+        object.__setattr__(naive, "error_message", None)
+        res_naive = calc.calculate(naive)
+        self.assertFalse(res_naive.is_valid)
+        self.assertIsNone(res_naive.fill_percent)
+
+    def test_determinism_and_cross_bin_isolation(self) -> None:
+        ts = datetime(2026, 12, 29, 3, 18, 0, tzinfo=timezone.utc)
+        calc = FillLevelCalculator({"BIN-A": 100.0, "BIN-B": 80.0})
+        invalid_a = _measured(
+            bin_id="BIN-A",
+            filtered_cm=None,
+            is_valid=False,
+            status=SensorStatus.HARDWARE_ERROR,
+            error_message="Simulated fault.",
+            timestamp_utc=ts,
+        )
+        valid_b = _measured(bin_id="BIN-B", filtered_cm=20.0, timestamp_utc=ts)
+
+        self.assertFalse(calc.calculate(invalid_a).is_valid)
+        r1 = calc.calculate(valid_b)
+        r2 = calc.calculate(valid_b)
+        self.assertEqual(r1, r2)
+        self.assertTrue(r1.is_valid)
+        self.assertAlmostEqual(r1.fill_percent or 0.0, 75.0, places=6)
+
+    def test_type_errors_for_invalid_inputs(self) -> None:
+        with self.assertRaises(TypeError):
+            FillLevelCalculator([("BIN-001", 100.0)])  # type: ignore[arg-type]
+        calc = FillLevelCalculator({"BIN-001": 100.0})
+        with self.assertRaises(TypeError):
+            calc.calculate({"bin_id": "BIN-001"})  # type: ignore[arg-type]
+
 
 if __name__ == "__main__":
     unittest.main()

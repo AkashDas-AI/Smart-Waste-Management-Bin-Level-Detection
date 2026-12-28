@@ -18,6 +18,7 @@
 | `ISS-003` | Medium (Verification Limitation) | Broker Identity & Binding | Could not identify the owning PID, process name, or exact interface binding on port `1883` from the sandbox | `Get-Service` failed with `Cannot open Service Control Manager on computer '.'`; `Get-NetTCPConnection`, `netstat -ano`, and `Get-Process` returned empty inside sandbox isolation | Open — Recommended quick host-terminal check (`netstat -ano | findstr :1883`) before LAN/hardware testing |
 | `ISS-004` | Informational (Project Constraint) | Hardware Availability | No physical ESP32 or HC-SR04 hardware available for Version 1 | Version 1 is intentionally 100% simulation-based | Active Constraint (Mitigated via Virtual ESP32 + Virtual HC-SR04 implementation in `simulator/`) |
 | `ISS-005` | Informational (Design Note) | Periodic Sampling | `sampling_interval_s` is metadata only in Phase 2 sensor layer | Kept synchronous for deterministic tests; scheduled enforcement now implemented in `backend/measurement_runner.py` (`MeasurementRunner`) | Resolved / Addressed in Phase 3 Task 2 & Verified in Task 3 |
+| `ISS-006` | Low (Verification Limitation) | Dashboard Auto-Refresh | Live wall-clock `@st.fragment(run_every=...)` timer cadence and toggle-off stop behavior not yet verified in a real browser | Automated verification used headless `AppTest`, which does not execute real timer intervals | Open — Manual browser check recommended (`streamlit run dashboard/app.py`) |
 
 ---
 

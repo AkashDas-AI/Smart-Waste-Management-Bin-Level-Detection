@@ -183,3 +183,23 @@ Every phase will be validated using clearly defined pass/fail checks before movi
   - `test_determinism_and_cross_bin_isolation`
   - `test_type_errors_for_invalid_inputs`
 - **Defects Found in Implementation:** None. *(Initial test assertion expected `""` instead of `repr("") == "''"`; test aligned with existing `FillLevelCalculator` key contract.)*
+
+### 2026-12-29 — Phase 4, Task 4: End-to-End Integration Test Report (Simulated)
+
+- **Test Type:** **End-to-end integration testing** (distinct from unit tests) covering `VirtualHCSR04Sensor / VirtualESP32Node → DistanceValidator → MedianDistanceFilter → MeasuredDistance → FillLevelCalculator → FillLevelResult`.
+- **Test File:** `tests/test_fill_level_integration.py` (`7` scenarios: A–G)
+- **Command:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+- **Exit Code:** `0`
+- **Result:** **`Ran 68 tests in 0.008s — OK`**
+  - Unit tests: `19` (Phase 2 sensor) + `20` (Phase 3 pipeline) + `15` (Phase 4 calculator) = `54`
+  - Integration tests: `7` (Phase 3 scenarios) + `7` (Phase 4 end-to-end) = `14`
+- **Compilation (`py_compile`) / Dependencies (`pip check`):** Both `exit code 0`
+- **Scenarios Verified:**
+  - `A`: Stable levels (`100→0%`, `75→25%`, `50→50%`, `22→78%`, `10→90%`, `2→98%`)
+  - `B`: Waste accumulation (`95.0 → 10.0 cm`), non-decreasing fill percentage trend
+  - `C`: Waste disposal (`10.0 → 98.0 cm`), adapted sequence `[90.0, 90.0, 2.0, 2.0, 2.0]`
+  - `D`: Noise + `5.0 cm` outlier spike rejected by median filter (`fill_percent < 55.0%`, raw `< 10.0 cm`)
+  - `E`: Invalid `TIMEOUT` excluded from filter history + invalid fill result + clean recovery (`70.0%`)
+  - `F`: 3 bins with independent depths (`120`, `80`, `100 cm`) and failure isolation
+  - `G`: `MeasurementRunner` bounded cycles with injected monotonic clock/sleep (`sleeps=[4.5, 4.6]`) fed into `FillLevelCalculator`
+- **Production Changes Required:** None (tests-only commit).

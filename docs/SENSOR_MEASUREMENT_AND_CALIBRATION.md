@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Virtual Sensor Architecture Defined (Phase 2 Task 1) |
+| **Document Status** | Virtual Sensor Implemented & Unit-Tested (Phase 2 Task 2) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -132,7 +132,9 @@ Real garbage surfaces are irregular (plastic bags, bottles, angled items), so si
 | `invalid_reading_probability` | `float` | `0.0` | Clean baseline by default; configurable (`> 0.0`) for fault-injection scenarios |
 | `seed` | `int \| None` | `None` | Optional PRNG seed enabling repeatable, deterministic automated tests |
 
-### 7.3 Proposed Python Software Interfaces (Blueprint — Not Implemented Yet)
+### 7.3 Python Software Interfaces (Implemented in `simulator/virtual_sensor.py`)
+
+> **Design Refinement Note:** `DistanceReading.timestamp_utc` is implemented as a timezone-aware UTC `datetime` object (instead of a raw string) to guarantee strict UTC validation at construction time; downstream serializers (MQTT/SQLite) can format it as ISO-8601 when needed.
 
 ```python
 class SensorStatus(Enum):
@@ -160,7 +162,7 @@ class DistanceReading:
     bin_id: str
     device_id: str
     source: str                      # "virtual_esp32_hcsr04" (future HW: "esp32_hcsr04")
-    timestamp_utc: str               # ISO-8601 UTC timestamp
+    timestamp_utc: datetime          # Timezone-aware UTC datetime object
     distance_cm: float | None        # None when reading fails / unavailable
     is_valid: bool
     status: SensorStatus

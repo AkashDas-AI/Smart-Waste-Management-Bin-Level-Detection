@@ -16,7 +16,7 @@
 | `ISS-001` | Low | Repository Metadata | `LICENSE` file not created yet | Pending license choice by author **Akash Das** | Open (Pending Decision) |
 | `ISS-002` | Low | Broker Runtime (Docker) | Docker and Docker Compose are not installed on this machine; container startup (`docker compose up`) could not be executed | Docker Desktop not present | Open (Optional — native Mosquitto `2.1.2` verified on `127.0.0.1:1883`) |
 | `ISS-003` | Medium (Verification Limitation) | Broker Identity & Binding | Could not identify the owning PID, process name, or exact interface binding on port `1883` from the sandbox | `Get-Service` failed with `Cannot open Service Control Manager on computer '.'`; `Get-NetTCPConnection`, `netstat -ano`, and `Get-Process` returned empty inside sandbox isolation | Open — Recommended quick host-terminal check (`netstat -ano | findstr :1883`) before LAN/hardware testing |
-| `ISS-004` | Informational (Project Constraint) | Hardware Availability | No physical ESP32 or HC-SR04 hardware available for Version 1 | Version 1 is intentionally 100% simulation-based | Active Constraint (Mitigated via Virtual ESP32 + Virtual HC-SR04 design) |
+| `ISS-004` | Informational (Project Constraint) | Hardware Availability | No physical ESP32 or HC-SR04 hardware available for Version 1 | Version 1 is intentionally 100% simulation-based | Active Constraint (Mitigated via Virtual ESP32 + Virtual HC-SR04 implementation in `simulator/`) |
 
 ---
 

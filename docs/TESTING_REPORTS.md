@@ -82,3 +82,17 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Validation Type:** Architecture & documentation review only (no simulator code written, no physical hardware tests applicable).
 - **Version 1 Constraint:** No physical ESP32 or HC-SR04 exists; future tests for `VirtualHCSR04Sensor` and `VirtualESP32Node` will be classified strictly as **Simulated** / **Unit-tested**, never as physically tested hardware.
 - **Planned Scenarios Recorded:** Empty bin, partially filled, nearly full, full, changing waste level, measurement noise, invalid/out-of-range (`< 2.0 cm` or `> 400.0 cm`), and sensor failure/unavailable (`TIMEOUT`, `SENSOR_UNAVAILABLE`, `HARDWARE_ERROR`).
+
+### 2026-12-29 — Phase 2, Task 2: Virtual Sensor Unit Test Report (Simulated)
+
+- **Test Type:** Automated Python `unittest` suite (**Simulated** — not physical hardware testing)
+- **Test File:** `tests/test_virtual_sensor.py`
+- **Command:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+- **Python Environment:** `.venv` (`Python 3.11.0`)
+- **Exit Code:** `0`
+- **Result:** `Ran 19 tests in 0.002s — OK`
+- **Coverage Areas:**
+  - `TestVirtualSensorConfig` (3 tests): default values, immutability, invalid config rejection (14 sub-cases)
+  - `TestDistanceReadingConsistency` (3 tests): valid/invalid invariants, naive timestamp rejection
+  - `TestVirtualHCSR04Sensor` (10 tests): fill scenarios (`100`, `58`, `22`, `10 cm`), min/max boundaries (`2.0`, `400.0 cm`), non-clamped out-of-range (`1.5`, `405.0 cm`), noise on/off, fixed-seed reproducibility, target-distance updates, `invalid_reading_probability=1.0`, distinct error statuses (`TIMEOUT`, `SENSOR_UNAVAILABLE`, `HARDWARE_ERROR`) + recovery, UTC timezone awareness, `DistanceSensor` protocol compatibility
+  - `TestVirtualESP32Node` (3 tests): multi-sensor registration & reading, duplicate bin rejection, unknown bin `KeyError`

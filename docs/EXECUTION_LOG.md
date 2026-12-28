@@ -167,3 +167,12 @@ This log maintains a chronological record of every development action, implement
   - Default parameters aligned with HC-SR04 datasheet (`2.0–400.0 cm`) and `.env.example` (`100.0 cm` depth, `5.0 s` sampling interval).
 - **Documentation Updated:** `DOCUMENTATION_INDEX.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `MODULES_AND_IMPLEMENTATION.md`, `TESTING_REPORTS.md`, `DEBUGGING_AND_KNOWN_ISSUES.md`, `EXECUTION_LOG.md`.
 - **Next Step:** Await review/approval before implementing the virtual sensor module in the next Phase 2 task.
+
+### 2026-12-29 — Phase 2, Task 2: Virtual ESP32 & HC-SR04 Sensor Simulation Implemented
+
+- **Phase:** Phase 2 — Sensor Setup (Task 2)
+- **Author:** Akash Das
+- **Summary:** Implemented the modular Version 1 virtual sensor layer (`SensorStatus`, `VirtualSensorConfig`, `DistanceReading`, `DistanceSensor`, `VirtualHCSR04Sensor`, `VirtualESP32Node`) in `simulator/virtual_sensor.py` and `simulator/__init__.py`, plus 19 deterministic unit tests in `tests/test_virtual_sensor.py`. Zero downstream functionality (fill %, thresholds, MQTT, SQLite, dashboard, notifications) was introduced.
+- **Validation:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` → `Ran 19 tests in 0.002s — OK` (`exit code 0`, **Simulated**).
+- **Documentation Updated:** `DOCUMENTATION_INDEX.md`, `MODULES_AND_IMPLEMENTATION.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `TESTING_REPORTS.md`, `DEBUGGING_AND_KNOWN_ISSUES.md`, `EXECUTION_LOG.md`.
+- **Next Step:** Await review and approval before starting any subsequent task or Phase 3.

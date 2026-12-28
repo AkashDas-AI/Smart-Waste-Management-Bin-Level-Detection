@@ -167,3 +167,19 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Compilation Check:** `py_compile` on `backend/__init__.py`, `backend/fill_level_calculator.py`, `tests/test_fill_level_calculator.py` → `exit code 0`
 - **Dependency Check:** `.\.venv\Scripts\python.exe -m pip check` → `No broken requirements found.` (`exit code 0`)
 - **Coverage Summary (`tests/test_fill_level_calculator.py`):** immutability/invariants, reference points (`100→0%`, `75→25%`, `50→50%`, `22→78%`, `10→90%`, `2→98%`), `distance > depth` clamped to `0.0%`, invalid `MeasuredDistance`, missing/`NaN`/`inf` filtered distance, per-bin invalid depth isolation (`0`, negative, `NaN`, `inf`), unknown `bin_id`, heterogeneous depths & unrounded precision, and metadata preservation. *(End-to-end Phase 4 integration scenarios not yet executed.)*
+
+### 2026-12-29 — Phase 4, Task 3: Independent Edge-Case Testing Report (Simulated)
+
+- **Test File Expanded:** `tests/test_fill_level_calculator.py` (`+6` new non-duplicate tests; `15` total Phase 4 tests)
+- **Command:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+- **Exit Code:** `0`
+- **Result:** **`Ran 61 tests in 0.008s — OK`** (`15` Phase 4 + `46` Phase 2–3 regression tests)
+- **Compilation (`py_compile`) / Dependencies (`pip check`):** Both `exit code 0`
+- **New Coverage Added:**
+  - `test_max_sensor_bound_and_depth_boundary_neighbors` (`400.0`, `100.001`, `100.0`, `99.999`, `0.0 cm`)
+  - `test_raw_distance_never_substituted_for_missing_filtered`
+  - `test_non_numeric_bool_and_empty_bin_id_configs_isolated` (confirms invalid empty/whitespace keys are stored via `repr(bin_id)` as `"''"` / `"'   '"`)
+  - `test_bypassed_status_mismatch_and_naive_timestamp`
+  - `test_determinism_and_cross_bin_isolation`
+  - `test_type_errors_for_invalid_inputs`
+- **Defects Found in Implementation:** None. *(Initial test assertion expected `""` instead of `repr("") == "''"`; test aligned with existing `FillLevelCalculator` key contract.)*

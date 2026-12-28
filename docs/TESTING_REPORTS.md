@@ -306,3 +306,12 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Full Regression Suite:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **`Ran 115 tests in 1.705s — OK`** (`REGRESSION_EXIT=0`; `5` new notification + `110` Phase 2–6 baseline).
 - **Strict Compilation (`-W error -m py_compile`) / Dependencies (`pip check`) / `git diff --check`:** All clean (`exit code 0`).
 - **Verified Behaviors:** Immutable `NotificationEvent`, `notification_id` correlation across `COLLECTION_REQUIRED`/`COLLECTION_RESOLVED`, duplicate suppression on `FULL → FULL` and `UNKNOWN → FULL`, `UNKNOWN` preserves active alert, independent per-bin state, console formatting & error isolation, and zero duplicate events/console prints on ordinary Streamlit reruns.
+
+### 2026-12-29 — Phase 7, Task 3: Independent Notification Testing Report (Simulated)
+
+- **Test Files:** `tests/test_notifications.py` (`10` tests: `+5` new) and `tests/test_notification_dashboard.py` (`3` new tests).
+- **Notification Test Command:** `.\.venv\Scripts\python.exe -m unittest tests/test_notifications.py tests/test_notification_dashboard.py -v` → **`Ran 13 tests in 0.891s — OK`** (`NOTIF_EXIT=0`).
+- **Full Regression Suite:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **`Ran 123 tests in 1.917s — OK`** (`REGRESSION_EXIT=0`; `13` notification/dashboard-notif + `110` Phase 2–6 baseline).
+- **Strict Compilation (`-W error -m py_compile`) / Dependencies (`pip check`) / `git diff --check`:** Clean (`exit code 0`).
+- **Semantics Note:** Exactly-once generation and delivery applies within the running **in-memory session** only (not durable across application restarts). Resetting notification state while a bin remains `FULL` discards active tracking and allows a fresh `COLLECTION_REQUIRED` event on the next `FULL` sample.
+- **Defects Found:** None. No production code modified.

@@ -339,3 +339,11 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 
 - **Validation Type:** Architecture & design review only — **no SQLite code or tests implemented yet**.
 - **Planned Test Strategy (temporary DBs only):** schema creation & reopening (`PRAGMA user_version = 1`), telemetry valid/invalid inserts & reads (`NULL` for missing numeric fields), multi-bin & UTC timestamp ordering, `COLLECTION_REQUIRED`/`COLLECTION_RESOLVED` persistence & `notification_id` correlation, duplicate `event_id` rejection, transaction rollback & write failure, unavailable DB behavior, dashboard historical queries without sensor sampling, and full Phase 2–7 regression compatibility.
+
+### 2026-12-29 — Phase 8, Task 2: SQLite Storage Implementation Tests (Temporary DBs)
+
+- **Test File:** `tests/test_storage.py` (`6` unit tests using `tempfile.TemporaryDirectory()` only; real DB untouched).
+- **Storage Command:** `.\.venv\Scripts\python.exe -m unittest tests/test_storage.py -v` → **`Ran 6 tests in 0.289s — OK`** (`STORAGE_EXIT=0`).
+- **Full Regression Suite:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **`Ran 137 tests in 2.493s — OK`** (`REGRESSION_EXIT=0`; `6` new storage + `131` Phase 2–7 baseline).
+- **Strict Compilation (`-W error -m py_compile`) / Dependencies (`pip check`) / `git diff --check`:** Clean (`exit code 0`).
+- **Verified:** schema creation/reopening/repeatable init, refusal to overwrite newer schema version, valid & invalid telemetry preserving `raw_distance_cm` and `filtered_distance_cm`, multi-bin & UTC time-range queries, append-only notification correlation & duplicate `event_id` rejection, transaction rollback, and unavailable DB error isolation.

@@ -4,8 +4,8 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Database Engine** | SQLite 3 (`sqlite3` stdlib — **Planned**) |
-| **Document Status** | Phase 8 Architecture Defined — **Planned (Not Implemented Yet)** |
+| **Database Engine** | SQLite 3 (`sqlite3` stdlib — **Implemented in `storage/`**) |
+| **Document Status** | Phase 8 Storage Layer Implemented & Unit-Tested (Dashboard history deferred) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -173,9 +173,9 @@ Logs when a full/near-full bin is emptied (either manually logged or inferred fr
 4. **Concurrency Note:** Enable SQLite WAL mode (`PRAGMA journal_mode = WAL;`) if both the MQTT subscriber (writer) and dashboard (reader) access the database concurrently.
 ---
 
-## 6. Phase 8 Version 1 Implementation Schema (Planned — Not Implemented Yet)
+## 6. Phase 8 Version 1 Implementation Schema (Implemented in `storage/`)
 
-> **Status:** **Architecture & Design Only** — no SQLite code or database tests exist yet. Uses Python stdlib `sqlite3` (zero new dependencies) at `SQLITE_DB_PATH` (default `data/smart_waste.db`, git-ignored by `*.db`). Schema version tracked via `PRAGMA user_version = 1;`.
+> **Status:** **Implemented** in `storage/database.py` and `storage/repositories.py` (`6/6` unit tests passing with temporary DBs). Uses Python stdlib `sqlite3` (zero new dependencies) at `SQLITE_DB_PATH` (default `data/smart_waste.db`, git-ignored including `-wal`/`-shm` sidecars). Schema version tracked via `PRAGMA user_version = 1;`. Dashboard historical views are **not yet implemented**.
 
 ### 6.1 Integration Point
 
@@ -192,6 +192,7 @@ Invalid readings (`UNKNOWN` / outages) are stored with `is_valid = 0` and `NULL`
 | `bin_id` | `TEXT` | `NOT NULL` |
 | `device_id` | `TEXT` | `NOT NULL` |
 | `source` | `TEXT` | `NOT NULL` (`"virtual_esp32_hcsr04"`) |
+| `raw_distance_cm` | `REAL` | Nullable (`NULL` if unavailable; retained for audit, never used for fill %) |
 | `filtered_distance_cm` | `REAL` | Nullable (`NULL` if invalid/missing) |
 | `bin_depth_cm` | `REAL` | Nullable |
 | `fill_percent` | `REAL` | Nullable (`NULL` if invalid/missing) |

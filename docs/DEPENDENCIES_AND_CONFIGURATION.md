@@ -83,7 +83,7 @@ Sensitive values (Wi-Fi passwords, broker credentials, SMTP passwords) must neve
 
 ## 5. Git Ignore & Root Configuration Files
 
-- **`.gitignore`:** Excludes `.venv/`, `venv/`, `__pycache__/`, `*.py[cod]`, `.env`, `*.db`, `*.sqlite`, `*.sqlite3`, `.vscode/`, `.idea/`, `*.tmp`, `*.log`, `.DS_Store`, `Thumbs.db`. Verified with `git check-ignore -v .venv` → `.gitignore:2:.venv/	.venv`.
+- **`.gitignore`:** Excludes `.venv/`, `venv/`, `__pycache__/`, `*.py[cod]`, `.env`, `*.db`, `*.db-wal`, `*.db-shm`, `*.sqlite`, `*.sqlite-wal`, `*.sqlite-shm`, `*.sqlite3`, `*.sqlite3-wal`, `*.sqlite3-shm`, `.vscode/`, `.idea/`, `*.tmp`, `*.log`, `.DS_Store`, `Thumbs.db`. Verified with `git check-ignore -v .venv` → `.gitignore:2:.venv/	.venv`.
 - **`.env.example`:** Placeholder template for MQTT, SQLite, alert threshold, notification, simulator, and dashboard variables.
 - **`docker-compose.yml`:** Defines local `eclipse-mosquitto:2` container bound strictly to `127.0.0.1:1883:1883` (no external exposure; unnecessary WebSockets port `9001` removed), mounting `./mosquitto/config/mosquitto.conf`.
 - **`mosquitto/config/mosquitto.conf`:** Minimal local development broker listener configuration (`listener 1883`, `allow_anonymous true`, `persistence false`, `log_dest stdout`).

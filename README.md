@@ -1,8 +1,10 @@
 # Smart Waste Management & Bin Level Detection System
 
-**Project Author:** Akash Das  
-**Current Phase:** Phase 1 — Environment Setup (In Progress)  
-**Repository Mode:** Local Development Only (GitHub Upload scheduled in Phase 10)
+- **Project Author:** Akash Das
+- **Current Phase:** Phases 1–9 Completed (Preparing for Phase 10 — GitHub Upload)
+- **Version 1 Mode:** 100% Simulation-Only (`source = "virtual_esp32_hcsr04"`; no physical hardware required)
+- **Repository Mode:** Local Development Only (GitHub Upload scheduled in Phase 10)
+- **License:** [MIT License](LICENSE) — Copyright (c) 2026 Akash Das
 
 ---
 
@@ -101,21 +103,22 @@ python -m pip check
 
 | Phase | Focus Area | Status |
 | :--- | :--- | :--- |
-| Phase 1 | Environment Setup | In Progress |
-| Phase 2 | Sensor Setup | Not Started |
-| Phase 3 | Distance Measurement | Not Started |
-| Phase 4 | Fill Level Calculation | Not Started |
-| Phase 5 | Alert Logic | Not Started |
-| Phase 6 | Dashboard Integration | Not Started |
-| Phase 7 | Waste Collection Notification | Not Started |
-| Phase 8 | Data Logging | Not Started |
-| Phase 9 | Visualization | Not Started |
+| Phase 1 | Environment Setup | Completed |
+| Phase 2 | Sensor Setup (Simulated) | Completed |
+| Phase 3 | Distance Measurement | Completed |
+| Phase 4 | Fill Level Calculation | Completed |
+| Phase 5 | Alert Logic | Completed |
+| Phase 6 | Dashboard Integration | Completed |
+| Phase 7 | Waste Collection Notification | Completed |
+| Phase 8 | Data Logging (SQLite) | Completed |
+| Phase 9 | Visualization & Analytics | Completed |
 | Phase 10 | GitHub Upload | Not Started |
 
 ## Documentation
 
 All detailed technical documentation is maintained exclusively inside [`docs/`](docs/DOCUMENTATION_INDEX.md).
 
-## License
+- **Docker Note:** Docker is **intentionally excluded from Version 1** and is **not required** to run this project. Containerization is deferred; native Eclipse Mosquitto is the selected MQTT broker approach (and MQTT publishing is deferred beyond Version 1).
+- **License:** Released under the [MIT License](LICENSE) (Copyright (c) 2026 Akash Das).
 
 Pending selection by project author **Akash Das**.

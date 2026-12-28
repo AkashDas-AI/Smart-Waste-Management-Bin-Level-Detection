@@ -4,18 +4,18 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 6 Dashboard Data Flow Implemented (Phase 6 Task 2 — Simulation-Only) |
+| **Document Status** | Phase 7 Notification Flow Defined — Planned (Phase 7 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
 ## 1. End-to-End Data Flow Summary
 
-> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The active implemented pipeline through **Phase 6** is:
+> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The pipeline through **Phase 7 (planned)** is:
 >
-> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** → **Phase 5 `BinStatusClassifier`** → **`BinStatusResult`** → **Phase 6 `PipelineDashboardAdapter`** → **`BinSnapshot`** → **Streamlit UI (`dashboard/app.py`)**.
+> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** → **Phase 5 `BinStatusClassifier`** → **`BinStatusResult`** → **Phase 7 `NotificationEngine` (planned)** → **`NotificationEvent`** → **{Console Channel + Dashboard Channel (shared event, planned)}**.
 >
-> Notifications (Phase 7), SQLite persistence (Phase 8), historical visualization/analytics (Phase 9), and MQTT publishing remain strictly outside Phase 6.
+> SQLite persistence (Phase 8), historical visualization/analytics (Phase 9), MQTT publishing, email/SMS/WhatsApp, and physical hardware remain strictly outside Phase 7.
 
 Telemetry moves through the system in a deterministic pipeline from virtual distance sensing (or future physical sensing) to persistent storage, alerting, notification, and visualization:
 

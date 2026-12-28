@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | **Implemented & Audited** — Phase 6 Final Audit Completed (Awaiting Approval; `ISS-006` open) |
+| **Document Status** | **Implemented & Audited** — Phase 6 closed; Phase 7 notification panel **planned** |
 | **Last Updated** | 2026-12-29 |
 
 ---

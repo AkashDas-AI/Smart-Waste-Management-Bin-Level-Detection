@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 5 Classifier Implemented & Integration-Tested (Phase 5 Task 4) |
+| **Document Status** | Phase 5 Implemented (`90/90`) · **Phase 7 Notifications Planned (Task 1)** |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -84,38 +84,58 @@ stateDiagram-v2
 
 ---
 
-## 4. Waste Collection Notification Workflow
+## 4. Phase 7 Waste Collection Notification Architecture (Planned — Not Implemented Yet)
 
-```mermaid
-flowchart LR
-    EVAL["Alert Engine detects transition"] --> CHECK{"Actionable? (WARNING / FULL / FAULT)"}
-    CHECK -- No --> LOGONLY["Update bin state only"]
-    CHECK -- Yes --> COOL{"Within cooldown window?"}
-    COOL -- Yes --> SUPPRESS["Suppress duplicate notification"]
-    COOL -- No --> BUILD["Compose notification message"]
-    BUILD --> SEND["Dispatch via enabled channel(s)"]
-    SEND --> SAVE["Persist record in notifications table"]
+> **Status:** **Planned / Architecture Only** — no notification code has been written yet. Both **console** and **Streamlit dashboard** channels consume the exact same `NotificationEvent` emitted by one shared `NotificationEngine`.
+
+### 4.1 Planned Module Layout (`notifications/`)
+
+- `notifications/__init__.py` — Public exports.
+- `notifications/models.py` — `NotificationType` (`COLLECTION_REQUIRED`, `COLLECTION_RESOLVED`) and immutable `NotificationEvent`.
+- `notifications/engine.py` — `NotificationEngine` consuming `BinStatusResult` without reimplementing status classification.
+- `notifications/console_channel.py` — `ConsoleNotificationChannel` displaying formatted collection alerts safely on stdout/stream.
+
+### 4.2 Planned Event Contract (`NotificationEvent`)
+
+```python
+class NotificationType(Enum):
+    COLLECTION_REQUIRED = "COLLECTION_REQUIRED"
+    COLLECTION_RESOLVED = "COLLECTION_RESOLVED"
+
+@dataclass(frozen=True)
+class NotificationEvent:
+    event_id: str
+    bin_id: str
+    notification_type: NotificationType
+    message: str
+    fill_percent: float | None
+    status: BinStatus
+    reading_timestamp_utc: datetime    # Sensor reading time
+    generated_at_utc: datetime         # Notification generation time
+    source: str                        # "virtual_esp32_hcsr04"
+    is_active: bool                    # True for active alert, False when resolved
+    resolved_at_utc: datetime | None = None
 ```
 
-### Planned Notification Channels
+### 4.3 Exact Notification Lifecycle & Duplicate Prevention
 
-| Channel | Description | Phase Target |
-| :--- | :--- | :--- |
-| **Console / Application Log** | Structured stdout/file alert logging (always available for dev/test) | Phase 8 |
-| **Dashboard Alert Feed** | Live active-alerts panel and visual status banners | Phase 9 |
-| **Email / Webhook (Optional)** | SMTP email or HTTP webhook to municipal/facility staff | Optional / Phase 8 |
+| Transition / Condition | Notification Action |
+| :--- | :--- |
+| `NORMAL → WARNING` | No collection notification |
+| `WARNING → FULL` / `NORMAL → FULL` / initial `FULL` | Emit **one** `COLLECTION_REQUIRED` (`is_active=True`) if none active |
+| `FULL → FULL` | Suppress duplicate (no new event, no repeated console print) |
+| `FULL → WARNING` / `FULL → NORMAL` | Resolve active notification (`COLLECTION_RESOLVED`, `is_active=False`, set `resolved_at_utc`) |
+| `WARNING → NORMAL` | Keep resolved (no duplicate resolution event) |
+| `FULL → UNKNOWN` | No new event; **preserve existing active notification** (never falsely claim bin is empty) |
+| `UNKNOWN → FULL` | Compare against preserved active state; suppress duplicate if already active |
+| `reset(bin_id)` / `reset_all()` | Explicitly clear in-memory active state & history |
 
-### Example Notification Payload
+### 4.4 Shared Delivery, State & Error Handling
 
-```text
-Subject: [FULL BIN ALERT] BIN-001 requires immediate collection (94.2%)
-Body:
-  Bin ID:      BIN-001
-  Fill Level:  94.2% (Distance: 15.2 cm)
-  Status:      FULL (previous: WARNING)
-  Detected At: 2026-12-29T10:30:00Z
-  Action:      Dispatch waste collection team.
-```
+- **Single emission per cycle:** `PipelineDashboardAdapter.sample_once()` passes each `BinStatusResult` into `NotificationEngine.process()` once; ordinary Streamlit reruns only read stored events (no duplicate alerts or repeated console output).
+- **In-memory state only (Version 1):** Independent per-bin state; restarting the application clears active notifications and history (SQLite persistence deferred to Phase 8).
+- **Channel error isolation:** Console write/encoding errors are caught without corrupting `NotificationEngine` state or blocking dashboard display.
+- **Out of scope:** No MQTT, email, SMS, WhatsApp, external APIs, SQLite, or physical hardware.
 
 ---
 

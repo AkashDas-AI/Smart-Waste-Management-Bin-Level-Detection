@@ -13,7 +13,7 @@
 
 | Issue ID | Severity | Component | Description | Root Cause | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| *None* | — | — | No application code executed yet. | — | — |
+| `ISS-001` | Low | Repository Metadata | `LICENSE` file not created yet | Pending license choice by author **Akash Das** | Open (Pending Decision) |
 
 ---
 
@@ -21,7 +21,7 @@
 
 | Issue ID | Component | Summary | Resolution | Resolved Date |
 | :--- | :--- | :--- | :--- | :--- |
-| *None* | — | — | — | — |
+| `RES-001` | Environment Setup | `pip install` failed inside default sandbox (`Could not find a version that satisfies the requirement paho-mqtt`) | Re-ran `pip install --upgrade pip` and `pip install -r requirements.txt` with network access outside sandbox; succeeded cleanly | 2026-12-29 |
 
 ---
 

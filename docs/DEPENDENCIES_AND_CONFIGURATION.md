@@ -4,22 +4,36 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Installation Status** | **Nothing Installed Yet** (Pre-Execution Phase) |
+| **Installation Status** | **Phase 1 Core Python Dependencies Installed** inside `.venv` |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
-## 1. Planned Python Dependencies
+## 1. Python Environment & Installed Dependencies
 
-> No packages have been installed yet. Exact pinned versions will be logged here when Phase 1 begins.
+- **Python Version:** `Python 3.11.0`
+- **Virtual Environment:** `.venv/` (project root)
+- **Executable Path:** `D:\Projects\Internet of Things (IoT)\Smart Waste Management & Bin Level Detection System\.venv\Scripts\python.exe`
+- **Pip Version:** `pip 26.3.1` (upgraded from `22.3`)
+- **Activation (Windows PowerShell):** `.\.venv\Scripts\Activate.ps1`
+- **Activation (Windows CMD):** `.venv\Scripts\activate.bat`
+- **Activation (Linux/macOS):** `source .venv/bin/activate`
+- **Dependency Check (`python -m pip check`):** `No broken requirements found.`
 
-| Package (Planned) | Purpose | Target Phase | Installed? | Installed Version |
-| :--- | :--- | :--- | :--- | :--- |
-| `paho-mqtt` | MQTT client for Python simulator and backend subscriber | Phase 4–6 | No | — |
-| `python-dotenv` | Load configuration from `.env` file | Phase 1 | No | — |
-| `sqlite3` (stdlib) | SQLite database access (built into Python) | Phase 7 | Built-in | — |
-| Dashboard / Analytics packages (TBD, e.g., `streamlit`, `pandas`, `plotly`) | Real-time dashboard & historical charts | Phase 9 | No | — |
-| Testing framework (e.g., `pytest`) | Automated unit & integration tests | Phase 10 | No | — |
+### Direct Dependencies (`requirements.txt`)
+
+| Package | Purpose | Target Phase | Installed? | Installed Version | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `paho-mqtt` | MQTT client for Python simulator and backend subscriber | Phase 1+ | Yes | `2.2.0` | Implemented and tested (installed) |
+| `streamlit` | Real-time monitoring dashboard framework | Phase 1+ | Yes | `1.69.0` | Implemented and tested (installed) |
+| `pandas` | Tabular data handling and analytics | Phase 1+ | Yes | `3.1.2` | Implemented and tested (installed) |
+| `sqlite3` (stdlib) | SQLite database access (built into Python) | Phase 8 | Built-in | stdlib | Pending |
+| `python-dotenv` | Optional `.env` loader (not yet required) | TBD | No | — | Pending |
+| `pytest` | Automated unit & integration testing (not yet required) | TBD | No | — | Pending |
+
+### Transitive Key Dependencies Verified via `pip list`
+
+`altair 6.4.0`, `anyio 4.16.0`, `numpy 2.4.6`, `pillow 13.0.0`, `protobuf 7.37.1`, `pyarrow 26.0.1`, `pydeck 0.9.4`, `requests 2.34.2`, `starlette 1.11.2`, `uvicorn 0.58.0`, `watchdog 7.1.1`, `websockets 17.4` (full check passed with zero conflicts).
 
 ---
 
@@ -66,8 +80,21 @@ Sensitive values (Wi-Fi passwords, broker credentials, SMTP passwords) must neve
 
 ---
 
-## 5. Configuration Change Log
+## 5. Git Ignore & Root Configuration Files
+
+- **`.gitignore`:** Excludes `.venv/`, `venv/`, `__pycache__/`, `*.py[cod]`, `.env`, `*.db`, `*.sqlite`, `*.sqlite3`, `.vscode/`, `.idea/`, `*.tmp`, `*.log`, `.DS_Store`, `Thumbs.db`. Verified with `git check-ignore -v .venv` → `.gitignore:2:.venv/	.venv`.
+- **`.env.example`:** Placeholder template for MQTT, SQLite, alert threshold, notification, simulator, and dashboard variables.
+- **`docker-compose.yml`:** Defines local `eclipse-mosquitto:2` container exposing ports `1883` (MQTT) and `9001` (WebSockets), mounting `./mosquitto/config/mosquitto.conf`.
+- **`mosquitto/config/mosquitto.conf`:** Local development broker listener configuration.
+- **`README.md`:** Project overview, author (**Akash Das**), structure, `.venv` setup, and 10-phase roadmap.
+- **`LICENSE`:** Pending selection by project author **Akash Das**.
+
+---
+
+## 6. Configuration Change Log
 
 | Date | Key / Dependency Changed | Old Value | New Value | Reason |
 | :--- | :--- | :--- | :--- | :--- |
 | 2026-12-29 | Initial documentation created | — | Blueprint only | Pre-execution documentation setup |
+| 2026-12-29 | Python `.venv` & `requirements.txt` | Not created | Python `3.11.0`, `pip 26.3.1`, `paho-mqtt 2.2.0`, `streamlit 1.69.0`, `pandas 3.1.2` | Phase 1 Task 1 environment setup |
+| 2026-12-29 | `.gitignore`, `.env.example`, `docker-compose.yml`, `mosquitto.conf`, `README.md` | Not present | Created | Phase 1 Task 1 scaffolding |

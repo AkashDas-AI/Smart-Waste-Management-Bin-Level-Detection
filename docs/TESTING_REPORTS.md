@@ -45,4 +45,12 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 
 ## 3. Execution Report Log
 
-*No test runs have been executed yet. Each future phase will append a dated report section here containing the exact command/procedure used, pass/fail counts, observed outputs, and validation notes.*
+### 2026-12-29 — Phase 1, Task 1: Environment & Scaffolding Verification
+
+| Check ID | Validation Command / Check | Expected Result | Actual Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `T-ENV-01` | `python --version` | Python 3.10+ | `Python 3.11.0` | Pass |
+| `T-ENV-02` | `.\.venv\Scripts\python.exe -c "import sys; print(sys.executable)"` | Resolves inside `.venv\` | `...\Smart Waste Management & Bin Level Detection System\.venv\Scripts\python.exe` | Pass |
+| `T-ENV-03` | `.\.venv\Scripts\python.exe -m pip --version` | Pip resolves inside `.venv\` | `pip 26.3.1` (upgraded from `22.3`) | Pass |
+| `T-ENV-04` | `.\.venv\Scripts\python.exe -m pip check` | No broken requirements | `No broken requirements found.` | Pass |
+| `T-ENV-05` | `git check-ignore -v .venv` | `.venv` ignored by `.gitignore` | `.gitignore:2:.venv/	.venv` | Pass |

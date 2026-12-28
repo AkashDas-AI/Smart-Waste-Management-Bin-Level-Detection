@@ -113,3 +113,18 @@ This log maintains a chronological record of every development action, implement
   - `docs/DOCUMENTATION_INDEX.md`
   - `docs/EXECUTION_LOG.md`
 - **Next Step:** Confirm whether to also rewrite existing local commit authors (`fa70099`–`195433c`) or keep them as-is, and await explicit instruction before starting **Phase 1 (Environment Setup)**.
+
+### 2026-12-29 — Phase 1, Task 1: Project Folder Structure & Python Virtual Environment Setup
+
+- **Phase:** Phase 1 — Environment Setup
+- **Author:** Akash Das
+- **Summary:** Created modular IoT directory structure with `.gitkeep` placeholders, root configuration files, `.gitignore`, local Mosquitto config, and isolated `.venv` virtual environment (`Python 3.11.0`, `pip 26.3.1`). Installed `paho-mqtt 2.2.0`, `streamlit 1.69.0`, and `pandas 3.1.2` from `requirements.txt`.
+- **Commands Executed:**
+  - `python --version` → `Python 3.11.0`
+  - `python -m venv .venv`
+  - `.\.venv\Scripts\python.exe -m pip install --upgrade pip` → `pip 26.3.1` (outside sandbox for PyPI access)
+  - `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` → succeeded (outside sandbox)
+  - `.\.venv\Scripts\python.exe -m pip check` → `No broken requirements found.`
+  - `.\.venv\Scripts\python.exe -m pip list` → recorded versions in `DEPENDENCIES_AND_CONFIGURATION.md`
+  - `git check-ignore -v .venv` → `.gitignore:2:.venv/	.venv`
+- **Next Step:** Await next Phase 1 task instruction.

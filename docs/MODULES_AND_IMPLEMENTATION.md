@@ -61,9 +61,12 @@ flowchart TB
 
 When each phase is implemented, record the actual file path, key classes/functions, and links to validation tests here.
 
-| Module | Actual File Path(s) | Key Functions / Classes | Verification Status |
+| Module / Component | Actual File Path(s) | Key Notes | Verification Status |
 | :--- | :--- | :--- | :--- |
-| *Pending Phase 1* | — | — | Pending |
+| Project Folder Structure | `firmware/esp32_smart_bin/`, `simulator/`, `backend/`, `dashboard/`, `mosquitto/config/`, `tests/`, `data/`, `outputs/`, `images/`, `circuit_diagram/`, `reports/`, `docs/` | `.gitkeep` in empty dirs; no artificial code | Implemented and tested |
+| Python Virtual Environment | `.venv/` | `Python 3.11.0`, `pip 26.3.1`, `paho-mqtt 2.2.0`, `streamlit 1.69.0`, `pandas 3.1.2` | Implemented and tested |
+| Root Config & Repo Metadata | `.gitignore`, `.env.example`, `requirements.txt`, `docker-compose.yml`, `mosquitto/config/mosquitto.conf`, `README.md` | `LICENSE` pending Akash Das decision | Implemented and tested |
+| Application Modules | — | No firmware/backend/dashboard code yet | Pending |
 
 ---
 

@@ -126,7 +126,7 @@ Real garbage surfaces are irregular (plastic bags, bottles, angled items), so si
 | `bin_depth_cm` | `float` | `100.0` | Realistic standard utility bin depth measured by a **top-mounted sensor looking straight down to the bin floor/waste surface**; matches `.env.example` `DEFAULT_EMPTY_DISTANCE_CM` |
 | `min_distance_cm` | `float` | `2.0` | HC-SR04 datasheet minimum measurable distance (blind zone) |
 | `max_distance_cm` | `float` | `400.0` | HC-SR04 datasheet maximum rated range |
-| `sampling_interval_s` | `float` | `5.0` | Matches `.env.example` `SIMULATOR_INTERVAL_SECONDS`; responsive without excessive volume |
+| `sampling_interval_s` | `float` | `5.0` | Matches `.env.example` `SIMULATOR_INTERVAL_SECONDS`. **Currently stored as validated configuration metadata only** — not enforced by sleeps/threads inside `read_distance()` so unit tests remain deterministic; periodic scheduling belongs to a future runner/publisher loop |
 | `noise_enabled` | `bool` | `True` | Enables optional realistic jitter modeling irregular waste surfaces |
 | `noise_std_dev_cm` | `float` | `0.5` | Small Gaussian noise representative of typical ultrasonic surface variation |
 | `invalid_reading_probability` | `float` | `0.0` | Clean baseline by default; configurable (`> 0.0`) for fault-injection scenarios |

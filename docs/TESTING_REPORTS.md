@@ -269,3 +269,12 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Headless Streamlit `AppTest`:** Initial load has 0 exceptions and 0 samples (no auto-sampling on rerun); clicking `Sample / refresh` yields `['NORMAL', 'WARNING', 'FULL', 'UNKNOWN']` with 0 exceptions.
 - **Existing Regression Suite:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **`Ran 90 tests in 0.008s — OK`** (`exit code 0`).
 - **Dependencies (`pip check`):** `No broken requirements found.` (`exit code 0`).
+
+### 2026-12-29 — Phase 6, Task 3: Independent Dashboard Testing Report (Simulated)
+
+- **Adapter Unit Tests (`tests/test_dashboard_adapter.py`):** **`7` passed** — `BinSnapshot` immutability/`None` preservation, no sampling on initial read, repeated `sample_once()` & KPIs, `TIMEOUT`/`SENSOR_UNAVAILABLE`/`HARDWARE_ERROR`/`OUT_OF_RANGE` → `UNKNOWN`, unexpected calculator exception isolation, `reset_pipeline_history()` preserving sensor targets without sampling, and `to_dataframe()` empty/populated/non-mutation/`N/A`.
+- **Streamlit `AppTest` Tests (`tests/test_dashboard_app.py`):** **`6` passed** — initial load (0 exceptions, 0 samples, simulation-only banner, all 5 KPI labels), manual `Sample / refresh` (`NORMAL`/`WARNING`/`FULL`/`UNKNOWN`, `N/A`, error alert, DataFrame), ordinary rerun preserves single adapter & snapshots, auto-refresh defaults `False` & interval bounded `1–60`, `Reset pipeline history` does not sample, enabling auto-refresh toggle runs without exception.
+- **Full Regression Suite:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **`Ran 103 tests in 1.069s — OK`** (`13` new dashboard tests + `90` Phase 2–5 regression tests; `exit code 0`).
+- **Compilation (`py_compile`) / Dependencies (`pip check`) / `git diff --check`:** All clean (`exit code 0`).
+- **Auto-Refresh Timing Limitation:** Real wall-clock `@st.fragment(run_every=...)` timer cadence and stopping after toggle-off cannot be deterministically verified in headless `AppTest`; recommended as a brief manual browser check.
+- **Minor Observation:** Harmless `DeprecationWarning: invalid escape sequence '\.'` in `dashboard/app.py` docstring line 7 (`.\.venv\...`); non-blocking.

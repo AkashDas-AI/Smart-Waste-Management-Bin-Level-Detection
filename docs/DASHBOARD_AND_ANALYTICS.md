@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | **Implemented** — Phase 6 Streamlit Dashboard (Simulation-Only; Task 3 tests pending) |
+| **Document Status** | **Implemented & Tested** — Phase 6 Task 3 (`13` dashboard tests; Task 4 integration pending) |
 | **Last Updated** | 2026-12-29 |
 
 ---

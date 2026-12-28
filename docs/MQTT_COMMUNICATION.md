@@ -26,7 +26,7 @@
 | Broker Host (Local Dev) | `127.0.0.1` (`localhost`) | Verified locally via `paho-mqtt 2.2.0` (`CONNECT reason_code=Success`) |
 | Port | `1883` (TCP, unencrypted dev) | `docker-compose.yml` binds host side strictly to `127.0.0.1:1883:1883` |
 | Unused Port `9001` (WebSockets) | Removed | Not required by architecture; removed to reduce attack surface |
-| Native Mosquitto Binary | `C:\Program Files\mosquitto\mosquitto.exe` | Version `2.1.2`; existing local broker instance already owns port `1883` |
+| Native Mosquitto Binary | `C:\Program Files\mosquitto\mosquitto.exe` | Version `2.1.2` installed locally; **active listener PID, exact running identity, and interface binding could not be verified** from the sandbox (Service Control Manager / `netstat` / `Get-Process` restricted). Do not assume identity from the installed binary alone. |
 | Docker Compose Broker | `eclipse-mosquitto:2` | Config hardened; Docker Desktop is not installed on this machine |
 | Protocol | MQTT v3.1.1 | Compatible with ESP32 `PubSubClient` and Python `paho-mqtt` |
 | Authentication | `allow_anonymous true` (local dev only) | Never expose publicly without authentication and TLS |

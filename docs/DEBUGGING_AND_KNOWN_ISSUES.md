@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ISS-001` | Low | Repository Metadata | `LICENSE` file not created yet | Pending license choice by author **Akash Das** | Open (Pending Decision) |
 | `ISS-002` | Low | Broker Runtime (Docker) | Docker and Docker Compose are not installed on this machine; container startup (`docker compose up`) could not be executed | Docker Desktop not present | Open (Optional — native Mosquitto `2.1.2` verified on `127.0.0.1:1883`) |
-| `ISS-003` | Low | Broker Visibility (Sandbox) | `Get-Service mosquitto` and `netstat -ano` returned empty inside sandbox while port `1883` is actively served on loopback | Sandbox session isolation | Informational |
+| `ISS-003` | Medium (Verification Limitation) | Broker Identity & Binding | Could not identify the owning PID, process name, or exact interface binding on port `1883` from the sandbox | `Get-Service` failed with `Cannot open Service Control Manager on computer '.'`; `Get-NetTCPConnection`, `netstat -ano`, and `Get-Process` returned empty inside sandbox isolation | Open — Recommended quick host-terminal check (`netstat -ano | findstr :1883`) before LAN/hardware testing |
 
 ---
 

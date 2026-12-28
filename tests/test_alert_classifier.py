@@ -213,6 +213,71 @@ class TestBinStatusClassifier(unittest.TestCase):
         with self.assertRaises(TypeError):
             clf.classify({"fill_percent": 50.0})  # type: ignore[arg-type]
 
+    def test_tight_threshold_neighbors(self) -> None:
+        cases = [
+            (49.999999, BinStatus.NORMAL),
+            (50.000001, BinStatus.WARNING),
+            (79.999999, BinStatus.WARNING),
+            (80.000001, BinStatus.FULL),
+        ]
+        for pct, expected in cases:
+            with self.subTest(pct=pct):
+                res = BinStatusClassifier().classify(_fill(pct))
+                self.assertTrue(res.is_valid)
+                self.assertIs(res.status, expected)
+
+    def test_boolean_fill_percentages_rejected_as_unknown(self) -> None:
+        clf = BinStatusClassifier()
+        for bad in (True, False):
+            with self.subTest(bad=bad):
+                res = clf.classify(_bypassed_fill(bad))
+                self.assertFalse(res.is_valid)
+                self.assertIs(res.status, BinStatus.UNKNOWN)
+                self.assertIsNone(res.fill_percent)
+
+    def test_naive_and_non_utc_timestamps_rejected_as_unknown(self) -> None:
+        from datetime import timedelta
+
+        clf = BinStatusClassifier()
+        ist = timezone(timedelta(hours=5, minutes=30))
+        for bad_ts in (datetime(2026, 12, 29, 3, 27, 0), datetime(2026, 12, 29, 3, 27, 0, tzinfo=ist)):
+            with self.subTest(bad_ts=bad_ts):
+                res = clf.classify(_bypassed_fill(40.0, timestamp_utc=bad_ts))
+                self.assertFalse(res.is_valid)
+                self.assertIs(res.status, BinStatus.UNKNOWN)
+                self.assertIsNone(res.fill_percent)
+
+    def test_whitespace_bin_id_rejected_and_unknown_bin_reset_noop(self) -> None:
+        clf = BinStatusClassifier()
+        res = clf.classify(_bypassed_fill(40.0, bin_id="   "))
+        self.assertFalse(res.is_valid)
+        self.assertIs(res.status, BinStatus.UNKNOWN)
+        self.assertEqual(clf.tracked_bins, ())
+        self.assertIsNone(clf.get_last_status("MISSING-BIN"))
+        clf.reset("MISSING-BIN")  # must not raise
+
+    def test_direct_full_to_normal_transition(self) -> None:
+        clf = BinStatusClassifier()
+        r1 = clf.classify(_fill(92.0))
+        r2 = clf.classify(_fill(8.0))
+        self.assertIs(r1.status, BinStatus.FULL)
+        self.assertIs(r2.status, BinStatus.NORMAL)
+        self.assertIs(r2.previous_status, BinStatus.FULL)
+        self.assertTrue(r2.status_changed)
+
+    def test_multiple_consecutive_invalid_readings_preserve_history(self) -> None:
+        clf = BinStatusClassifier()
+        clf.classify(_fill(88.0))  # FULL
+        for _ in range(3):
+            bad = clf.classify(_fill(None, is_valid=False, error_message="Repeated outage."))
+            self.assertIs(bad.status, BinStatus.UNKNOWN)
+            self.assertIs(bad.previous_status, BinStatus.FULL)
+            self.assertFalse(bad.status_changed)
+        rec = clf.classify(_fill(91.0))
+        self.assertIs(rec.status, BinStatus.FULL)
+        self.assertIs(rec.previous_status, BinStatus.FULL)
+        self.assertFalse(rec.status_changed)
+
 
 if __name__ == "__main__":
     unittest.main()

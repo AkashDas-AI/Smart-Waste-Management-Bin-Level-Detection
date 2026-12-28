@@ -147,6 +147,157 @@ class TestNotificationsImplementation(unittest.TestCase):
         at.run()
         self.assertEqual(len(app_adapter.notification_history), before_count)
 
+    def test_event_model_validation_and_distinct_timestamps(self) -> None:
+        from datetime import timedelta
+
+        read_ts = datetime(2026, 12, 29, 3, 0, 0, tzinfo=timezone.utc)
+        gen_ts = datetime(2026, 12, 29, 3, 0, 2, tzinfo=timezone.utc)
+        ev = NotificationEvent(
+            event_id="e1",
+            notification_id="n1",
+            bin_id="BIN-1",
+            notification_type=NotificationType.COLLECTION_REQUIRED,
+            message="msg",
+            fill_percent=85.0,
+            status=BinStatus.FULL,
+            reading_timestamp_utc=read_ts,
+            generated_at_utc=gen_ts,
+            source="virtual_esp32_hcsr04",
+        )
+        self.assertNotEqual(ev.reading_timestamp_utc, ev.generated_at_utc)
+        self.assertEqual(ev.source, "virtual_esp32_hcsr04")
+
+        ist = timezone(timedelta(hours=5, minutes=30))
+        bad_cases = [
+            {"event_id": ""},
+            {"notification_id": "   "},
+            {"bin_id": ""},
+            {"message": ""},
+            {"source": ""},
+            {"fill_percent": float("nan")},
+            {"fill_percent": True},
+            {"reading_timestamp_utc": datetime(2026, 12, 29, 3, 0, 0)},
+            {"generated_at_utc": datetime(2026, 12, 29, 3, 0, 0, tzinfo=ist)},
+        ]
+        base = dict(
+            event_id="e1",
+            notification_id="n1",
+            bin_id="BIN-1",
+            notification_type=NotificationType.COLLECTION_REQUIRED,
+            message="msg",
+            fill_percent=85.0,
+            status=BinStatus.FULL,
+            reading_timestamp_utc=read_ts,
+            generated_at_utc=gen_ts,
+            source="virtual_esp32_hcsr04",
+        )
+        for override in bad_cases:
+            with self.subTest(override=override):
+                kwargs = {**base, **override}
+                with self.assertRaises(ValueError):
+                    NotificationEvent(**kwargs)  # type: ignore[arg-type]
+
+    def test_full_unknown_to_normal_and_warning_resolution(self) -> None:
+        engine = NotificationEngine()
+        req = engine.process(_status(BinStatus.FULL, bin_id="BIN-N", fill_percent=88.0))
+        assert req is not None
+        for _ in range(2):
+            self.assertIsNone(engine.process(_status(BinStatus.UNKNOWN, bin_id="BIN-N", is_valid=False, error_message="err")))
+        res_n = engine.process(_status(BinStatus.NORMAL, bin_id="BIN-N", fill_percent=12.0))
+        assert res_n is not None
+        self.assertIs(res_n.notification_type, NotificationType.COLLECTION_RESOLVED)
+        self.assertEqual(res_n.notification_id, req.notification_id)
+        # WARNING -> NORMAL emits no duplicate resolution.
+        self.assertIsNone(engine.process(_status(BinStatus.NORMAL, bin_id="BIN-N", fill_percent=10.0)))
+
+        req_w = engine.process(_status(BinStatus.FULL, bin_id="BIN-W", fill_percent=84.0))
+        assert req_w is not None
+        self.assertIsNone(engine.process(_status(BinStatus.UNKNOWN, bin_id="BIN-W", is_valid=False, error_message="err")))
+        res_w = engine.process(_status(BinStatus.WARNING, bin_id="BIN-W", fill_percent=65.0))
+        assert res_w is not None
+        self.assertEqual(res_w.notification_id, req_w.notification_id)
+        self.assertIsNone(engine.process(_status(BinStatus.NORMAL, bin_id="BIN-W", fill_percent=20.0)))
+
+    def test_invalid_inputs_and_type_error(self) -> None:
+        engine = NotificationEngine()
+        with self.assertRaises(TypeError):
+            engine.process({"status": "FULL"})  # type: ignore[arg-type]
+
+        empty_id = object.__new__(BinStatusResult)
+        object.__setattr__(empty_id, "bin_id", "   ")
+        object.__setattr__(empty_id, "fill_percent", 90.0)
+        object.__setattr__(empty_id, "status", BinStatus.FULL)
+        object.__setattr__(empty_id, "is_valid", True)
+        object.__setattr__(empty_id, "previous_status", None)
+        object.__setattr__(empty_id, "status_changed", False)
+        object.__setattr__(empty_id, "timestamp_utc", datetime.now(timezone.utc))
+        object.__setattr__(empty_id, "error_message", None)
+        self.assertIsNone(engine.process(empty_id))
+        self.assertEqual(engine.active_notifications, ())
+
+        bad_combo = object.__new__(BinStatusResult)
+        object.__setattr__(bad_combo, "bin_id", "BIN-X")
+        object.__setattr__(bad_combo, "fill_percent", 90.0)
+        object.__setattr__(bad_combo, "status", BinStatus.UNKNOWN)
+        object.__setattr__(bad_combo, "is_valid", True)
+        object.__setattr__(bad_combo, "previous_status", None)
+        object.__setattr__(bad_combo, "status_changed", False)
+        object.__setattr__(bad_combo, "timestamp_utc", datetime.now(timezone.utc))
+        object.__setattr__(bad_combo, "error_message", None)
+        self.assertIsNone(engine.process(bad_combo))
+        self.assertEqual(engine.active_notifications, ())
+
+    def test_reset_operations_emit_no_resolution_and_isolate_bins(self) -> None:
+        engine = NotificationEngine()
+        ev_a = engine.process(_status(BinStatus.FULL, bin_id="BIN-A", fill_percent=85.0))
+        ev_b = engine.process(_status(BinStatus.FULL, bin_id="BIN-B", fill_percent=85.0))
+        assert ev_a is not None and ev_b is not None
+        self.assertNotEqual(ev_a.notification_id, ev_b.notification_id)
+
+        # Reset BIN-A only: no false COLLECTION_RESOLVED, BIN-B remains active.
+        engine.reset("BIN-A")
+        self.assertIsNone(engine.get_active_notification("BIN-A"))
+        self.assertIsNotNone(engine.get_active_notification("BIN-B"))
+        self.assertEqual(len(engine.resolved_events), 0)
+
+        # Re-alert on BIN-A after reset while still FULL.
+        ev_a2 = engine.process(_status(BinStatus.FULL, bin_id="BIN-A", fill_percent=86.0))
+        assert ev_a2 is not None
+        self.assertNotEqual(ev_a2.notification_id, ev_a.notification_id)
+
+        engine.reset_all()
+        self.assertEqual(engine.active_notifications, ())
+        self.assertEqual(engine.event_history, ())
+        self.assertEqual(engine.resolved_events, ())
+
+    def test_console_missing_fill_and_flush_failure(self) -> None:
+        now = datetime(2026, 12, 29, 4, 0, 0, tzinfo=timezone.utc)
+        ev = NotificationEvent(
+            event_id="ev-1",
+            notification_id="notif-12345678",
+            bin_id="BIN-NA",
+            notification_type=NotificationType.COLLECTION_RESOLVED,
+            message="[SIMULATED] Resolved.",
+            fill_percent=None,
+            status=BinStatus.NORMAL,
+            reading_timestamp_utc=now,
+            generated_at_utc=now,
+            source="virtual_esp32_hcsr04",
+        )
+        buf = io.StringIO()
+        ch = ConsoleNotificationChannel(stream=buf)
+        self.assertTrue(ch.send(ev))
+        self.assertIn("COLLECTION_RESOLVED", buf.getvalue())
+        self.assertIn("N/A", buf.getvalue())
+
+        class FlushFailStream(io.StringIO):
+            def flush(self) -> None:
+                raise OSError("flush failed")
+
+        bad = ConsoleNotificationChannel(stream=FlushFailStream())
+        self.assertFalse(bad.send(ev))
+        self.assertIn("flush failed", bad.last_error or "")
+
 
 if __name__ == "__main__":
     unittest.main()

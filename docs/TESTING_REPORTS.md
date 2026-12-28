@@ -366,3 +366,20 @@ Every phase will be validated using clearly defined pass/fail checks before movi
   - Duplicate `event_id` writes are ignored without error; actual DB write failures are captured in `last_storage_error` without interrupting live simulation.
   - Dashboard history section renders empty state, filtered telemetry & notification tables, summary metrics, and unavailable-DB error banner without triggering `sample_once()` on reruns.
   - `data/` remains clean (`.gitkeep` only) after running the full suite.
+
+---
+
+## Phase 8 — Task 4: Final Audit & Closure Checkpoint (2026-12-29)
+
+- **Scope:** Full retrospective audit of `storage/`, `dashboard/`, `notifications/`, all test suites, documentation, issues register, and local Git history.
+- **Audit Fixes Applied:**
+  - Fixed `dashboard/data_adapter.py` (`sample_once()`): introduced `cycle_storage_error` so a subsequent successful telemetry write cannot clear `self._last_storage_error` from a failed notification write in the same cycle.
+  - Updated stale banner/caption in `dashboard/app.py` and module docstring in `dashboard/data_adapter.py` to accurately reflect active local notifications and SQLite logging (no physical hardware or MQTT).
+- **Commands & Results:**
+  - `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` → **140/140 OK** (`5.717s`, exit `0`, `0` failures, `0` errors).
+  - `.\.venv\Scripts\python.exe -W error -m py_compile ...` (all source & test files) → **exit `0`**.
+  - `.\.venv\Scripts\python.exe -m pip check` → **No broken requirements found** (exit `0`).
+  - `git diff --check` → **clean** (exit `0`).
+  - `data/` verified: contains `.gitkeep` only (no test-generated DB or `-wal`/`-shm` sidecars).
+- **Note on Browser Verification:** Automated verification used headless Streamlit `AppTest`; live browser auto-refresh cadence (`ISS-006`) remains unverified.
+- **Recommendation:** **READY FOR APPROVAL** (Phase 8 complete; Phase 9 not started).

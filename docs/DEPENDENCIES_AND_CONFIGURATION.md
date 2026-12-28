@@ -27,7 +27,7 @@
 | `paho-mqtt` | MQTT client for Python simulator and backend subscriber | Phase 1+ | Yes | `2.2.0` | Implemented and tested (installed) |
 | `streamlit` | Real-time monitoring dashboard framework | Phase 1+ | Yes | `1.69.0` | Implemented and tested (installed) |
 | `pandas` | Tabular data handling and analytics | Phase 1+ | Yes | `3.1.2` | Implemented and tested (installed) |
-| `sqlite3` (stdlib) | SQLite database access (built into Python) | Phase 8 | Built-in | stdlib | Pending |
+| `sqlite3` (stdlib) | SQLite database access (built into Python) | Phase 8 | Built-in | stdlib | Implemented and tested (`storage/`) |
 | `python-dotenv` | Optional `.env` loader (not yet required) | TBD | No | — | Pending |
 | `pytest` | Automated unit & integration testing (not yet required) | TBD | No | — | Pending |
 

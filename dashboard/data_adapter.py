@@ -4,8 +4,8 @@ Composes VirtualESP32Node, MeasurementRunner, DistanceValidator,
 MedianDistanceFilter, FillLevelCalculator, and BinStatusClassifier without
 reimplementing any measurement, fill-percentage, or status-classification logic.
 
-Version 1 is strictly simulation-only (no MQTT, SQLite, notifications, or
-physical hardware connectivity).
+Version 1 is strictly simulation-only: local notifications and SQLite logging
+are connected, with no MQTT or physical hardware connectivity.
 """
 
 from __future__ import annotations
@@ -157,6 +157,8 @@ class PipelineDashboardAdapter:
         """Execute one controlled measurement, calculation, and classification cycle."""
         measured_cycle = self._runner.run_once()
         snapshots: list[BinSnapshot] = []
+        storage_attempted = False
+        cycle_storage_error: str | None = None
 
         for bin_id, measured in measured_cycle.items():
             try:
@@ -168,9 +170,10 @@ class PipelineDashboardAdapter:
                 if event is not None:
                     self._console_channel.send(event)
                     if self._notification_repo is not None:
+                        storage_attempted = True
                         inserted = self._notification_repo.insert(event)
                         if not inserted and self._notification_repo.last_error is not None:
-                            self._last_storage_error = self._notification_repo.last_error
+                            cycle_storage_error = self._notification_repo.last_error
 
                 is_valid = bool(measured.is_valid and fill_result.is_valid and status_result.is_valid)
                 error_msg = (
@@ -195,6 +198,7 @@ class PipelineDashboardAdapter:
                 snapshots.append(snap)
 
                 if self._telemetry_repo is not None:
+                    storage_attempted = True
                     record = TelemetryRecord(
                         bin_id=snap.bin_id,
                         device_id=snap.device_id,
@@ -210,9 +214,7 @@ class PipelineDashboardAdapter:
                     )
                     row_id = self._telemetry_repo.insert(record)
                     if row_id is None and self._telemetry_repo.last_error is not None:
-                        self._last_storage_error = self._telemetry_repo.last_error
-                    elif row_id is not None and self._database is not None and self._database.last_error is None:
-                        self._last_storage_error = None
+                        cycle_storage_error = self._telemetry_repo.last_error
             except Exception as exc:
                 snapshots.append(
                     BinSnapshot(
@@ -230,6 +232,12 @@ class PipelineDashboardAdapter:
                         error_message=f"Dashboard adapter error ({type(exc).__name__}): {exc}",
                     )
                 )
+
+        if storage_attempted:
+            if cycle_storage_error is not None:
+                self._last_storage_error = cycle_storage_error
+            elif self._database is not None and self._database.last_error is None:
+                self._last_storage_error = None
 
         self._latest_snapshots = tuple(snapshots)
         return snapshots

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Active Issues** | 0 (Pre-Execution — no runtime code yet) |
+| **Active Issues** | 5 Open (`ISS-001`–`ISS-004`, `ISS-006`) · 1 Resolved (`ISS-005`) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -57,4 +57,4 @@ Common IoT failure modes anticipated for this architecture, kept ready for Phase
 
 ## 4. Debugging Notes Log
 
-*New debugging sessions, stack traces, hardware findings, and fixes will be recorded chronologically in this section during development.*
+- **2026-12-29 (Phase 8 Task 4 Audit):** Fixed a defect in `dashboard/data_adapter.py` (`sample_once()`) where a successful `telemetry_repo.insert()` could clear `self._last_storage_error` set by a failed `notification_repo.insert()` in the same cycle; tracked `cycle_storage_error` across the full cycle so write failures are never masked. Also updated stale simulation-banner text in `dashboard/app.py` and module docstring in `dashboard/data_adapter.py` to accurately reflect local notifications and SQLite logging.

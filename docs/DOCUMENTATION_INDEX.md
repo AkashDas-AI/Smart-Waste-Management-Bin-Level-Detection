@@ -1,0 +1,86 @@
+# Smart Waste Management & Bin Level Detection System — Documentation Index
+
+| Field | Details |
+| :--- | :--- |
+| **Project Title** | Smart Waste Management & Bin Level Detection System |
+| **Author** | Akash Das |
+| **Documentation Directory** | `docs/` |
+| **Current Phase** | Pre-Execution (Documentation Initialization Only) |
+| **Application Status** | Not Started — No code executed, no dependencies installed |
+| **Last Updated** | 2026-12-29 |
+
+---
+
+## Purpose
+
+This directory (`docs/`) is the single source of truth for all technical documentation of the **Smart Waste Management & Bin Level Detection System**. Every hardware detail, protocol specification, formula, module design, database schema, configuration parameter, execution record, test report, and debugging entry is maintained exclusively inside this folder and updated continuously throughout all 10 development phases.
+
+---
+
+## Documentation Catalog
+
+All files use **FULL CAPITAL LETTERS** with descriptive names and no numerical prefixes.
+
+| Document | Scope & Technical Contents | Status |
+| :--- | :--- | :--- |
+| [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) | Layered IoT architecture, component diagram, technology stack overview, and design decisions | Initialized |
+| [DATA_FLOW.md](DATA_FLOW.md) | End-to-end data flow from sensor to dashboard & notifications, sequence diagrams, and payload lifecycle | Initialized |
+| [HARDWARE_AND_CIRCUIT_DIAGRAM.md](HARDWARE_AND_CIRCUIT_DIAGRAM.md) | ESP32 & HC-SR04 specs, pin connections, voltage divider circuit, circuit diagram, power & mounting notes | Initialized |
+| [SENSOR_MEASUREMENT_AND_CALIBRATION.md](SENSOR_MEASUREMENT_AND_CALIBRATION.md) | Ultrasonic time-of-flight physics, distance formula, fill percentage calculation, filtering, and calibration | Initialized |
+| [MQTT_COMMUNICATION.md](MQTT_COMMUNICATION.md) | Broker configuration, topic hierarchy, JSON payload schema, QoS/LWT strategy, ESP32 & Python simulator comms | Initialized |
+| [DATABASE_DESIGN.md](DATABASE_DESIGN.md) | SQLite schema blueprint, ER diagram, indexing, historical logging & retrieval patterns, retention notes | Initialized |
+| [MODULES_AND_IMPLEMENTATION.md](MODULES_AND_IMPLEMENTATION.md) | Firmware and software module breakdown, interfaces, responsibilities, and phase implementation status | Initialized |
+| [ALERT_AND_NOTIFICATION_SYSTEM.md](ALERT_AND_NOTIFICATION_SYSTEM.md) | Normal / Warning / Full detection logic, thresholds, hysteresis, and waste collection notification workflow | Initialized |
+| [DASHBOARD_AND_ANALYTICS.md](DASHBOARD_AND_ANALYTICS.md) | Real-time dashboard UI blueprint, historical views, data visualizations, and analytics metrics | Initialized |
+| [DEPENDENCIES_AND_CONFIGURATION.md](DEPENDENCIES_AND_CONFIGURATION.md) | Planned packages, Arduino/ESP32 libraries, broker tools, environment variables, and configuration structure | Initialized |
+| [EXECUTION_LOG.md](EXECUTION_LOG.md) | Chronological log of all completed actions, phase milestones, and documentation updates | Active |
+| [TESTING_REPORTS.md](TESTING_REPORTS.md) | Test strategy, validation checklists, and per-phase test execution reports | Pending Execution |
+| [DEBUGGING_AND_KNOWN_ISSUES.md](DEBUGGING_AND_KNOWN_ISSUES.md) | Active/resolved issue tracker, troubleshooting guide, and debugging checklists | Initialized |
+
+---
+
+## Development Roadmap Overview
+
+The project is structured across **10 development phases**. None of these phases have started yet; each phase begins only upon explicit instruction.
+
+| Phase | Focus Area | Primary Docs Updated | Status |
+| :--- | :--- | :--- | :--- |
+| Phase 1 | Environment Setup | `DEPENDENCIES_AND_CONFIGURATION.md`, `MODULES_AND_IMPLEMENTATION.md`, `EXECUTION_LOG.md` | Not Started |
+| Phase 2 | Sensor Setup | `HARDWARE_AND_CIRCUIT_DIAGRAM.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md` | Not Started |
+| Phase 3 | Distance Measurement | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `TESTING_REPORTS.md` | Not Started |
+| Phase 4 | Fill Level Calculation | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `TESTING_REPORTS.md` | Not Started |
+| Phase 5 | Alert Logic | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `TESTING_REPORTS.md` | Not Started |
+| Phase 6 | Dashboard Integration | `DASHBOARD_AND_ANALYTICS.md`, `MODULES_AND_IMPLEMENTATION.md` | Not Started |
+| Phase 7 | Waste Collection Notification | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `MODULES_AND_IMPLEMENTATION.md` | Not Started |
+| Phase 8 | Data Logging | `DATABASE_DESIGN.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Not Started |
+| Phase 9 | Visualization | `DASHBOARD_AND_ANALYTICS.md`, `DATA_FLOW.md` | Not Started |
+| Phase 10 | GitHub Upload | `EXECUTION_LOG.md`, `TESTING_REPORTS.md`, `DEBUGGING_AND_KNOWN_ISSUES.md` | Not Started |
+
+---
+
+## Git Version-Control Policy
+
+- **Branch:** `main` (initialized locally; no remote configured yet).
+- **Commit Format:** `type(scope): descriptive explanation of the change` (lowercase prefix and scope, action-oriented technical description, no vague messages, no artificial commits).
+- **Allowed Scopes:** `environment`, `sensor`, `calculation`, `alerts`, `mqtt`, `backend`, `dashboard`, `notifications`, `database`, `visualization`, `testing`, `roadmap`, `architecture`, `git`.
+- **Cleanliness Rule:** After every task, inspect `git status` and `git diff`, stage intended changes, commit logically separated units, push when remote is configured and authenticated, and confirm `nothing to commit, working tree clean`.
+- **History Rule:** Never amend, overwrite, delete, force-push, or rewrite existing Git history.
+
+---
+
+## Maintenance & Governance Rules
+
+1. Keep every technical document inside `docs/` only. Do not create unnecessary duplicate documentation files.
+2. Update affected documents immediately whenever a module, sensor feature, hardware component, dependency, configuration, MQTT topic, database table, dashboard view, or notification rule changes.
+3. Use `FULL CAPITAL LETTERS` for all documentation filenames without numerical prefixes or numbering.
+4. Maintain **Akash Das** as the project author/owner across documentation headers.
+5. Follow the **10-phase development lifecycle** strictly in sequence. Never start the next phase without explicit instruction.
+6. Never mark a feature as completed merely because code is written; completion requires appropriate validation.
+7. Clearly classify functionality status across docs as one of:
+   - **Implemented and tested**
+   - **Implemented but untested**
+   - **Simulated**
+   - **Physically tested hardware**
+   - **Pending**
+8. After every implementation phase/task, update `EXECUTION_LOG.md`, `TESTING_REPORTS.md`, `DEBUGGING_AND_KNOWN_ISSUES.md`, `MODULES_AND_IMPLEMENTATION.md`, and `DOCUMENTATION_INDEX.md` (when files are added, renamed, or removed).
+9. End every implementation task with a concise factual briefing covering: phase/task, implementation performed, files created/modified, technical decisions, tests and actual results, known issues, documentation updated, current phase status, and next recommended action.

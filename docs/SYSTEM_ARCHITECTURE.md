@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Version 1 Virtual Architecture Defined (Phase 2 Task 1) |
+| **Document Status** | Phase 3 Distance Pipeline Architecture Defined (Phase 3 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---

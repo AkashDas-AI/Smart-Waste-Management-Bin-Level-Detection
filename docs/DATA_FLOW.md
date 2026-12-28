@@ -4,14 +4,18 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Version 1 Virtual Perception Flow Defined (Phase 2 Task 1) |
+| **Document Status** | Phase 3 Distance Pipeline Flow Defined (Phase 3 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
 ## 1. End-to-End Data Flow Summary
 
-> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer emitting raw `DistanceReading` records in centimeters (`source = "virtual_esp32_hcsr04"`). Downstream fill-percentage calculation, MQTT publishing, persistence, alerting, and dashboard visualization remain cleanly separated for subsequent phases.
+> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer emitting raw `DistanceReading` records (`source = "virtual_esp32_hcsr04"`). **Phase 3** defines the modular distance-measurement pipeline sitting immediately downstream of raw acquisition:
+>
+> `DistanceSensor` / `VirtualESP32Node` → **Acquisition** → **Validation** (`DistanceValidator`) → **Per-Bin Median Filtering** (`MedianDistanceFilter`) → **`MeasuredDistance`** (raw + filtered distance in `cm` only) → controlled **`MeasurementRunner`**.
+>
+> Fill-percentage calculation (Phase 4), alert logic (Phase 5), MQTT publishing, SQLite persistence, and dashboard rendering remain strictly outside Phase 3.
 
 Telemetry moves through the system in a deterministic pipeline from virtual distance sensing (or future physical sensing) to persistent storage, alerting, notification, and visualization:
 

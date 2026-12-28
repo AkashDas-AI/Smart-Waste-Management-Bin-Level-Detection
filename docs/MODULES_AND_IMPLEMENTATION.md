@@ -68,6 +68,7 @@ When each phase is implemented, record the actual file path, key classes/functio
 | Root Config & Repo Metadata | `.gitignore`, `.env.example`, `requirements.txt`, `docker-compose.yml`, `mosquitto/config/mosquitto.conf`, `README.md` | `LICENSE` pending Akash Das decision | Implemented and tested |
 | Application Modules | — | No firmware/backend/dashboard code yet | Pending |
 | Virtual Sensor Simulation Layer (`SensorStatus`, `VirtualSensorConfig`, `DistanceReading`, `DistanceSensor`, `VirtualHCSR04Sensor`, `VirtualESP32Node`) | `simulator/__init__.py`, `simulator/virtual_sensor.py`, `tests/test_virtual_sensor.py` | Raw `distance_cm` simulation only; Gaussian noise, seed reproducibility, non-clamped out-of-range detection, explicit fault modes (`TIMEOUT`, `SENSOR_UNAVAILABLE`, `HARDWARE_ERROR`), multi-sensor ESP32 node; zero fill %/alert/MQTT/DB/UI logic | Implemented and tested (Simulated) |
+| Distance Measurement Pipeline (`DistanceValidator`, `MedianDistanceFilter`, `MeasuredDistance`, `MeasurementRunner`) | `docs/SENSOR_MEASUREMENT_AND_CALIBRATION.md` (Section 8 blueprint only) | Validation, per-bin median filtering (default window `5`), raw+filtered output, controlled synchronous periodic runner; no fill % or thresholds | Pending (Architecture Defined in Phase 3 Task 1) |
 
 ---
 

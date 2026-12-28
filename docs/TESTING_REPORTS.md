@@ -107,3 +107,8 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 | `A-P2-04` | `sampling_interval_s` semantics | Validated configuration metadata only (no sleeps/threads) | Pass |
 | `A-P2-05` | Scope boundaries (no fill %, thresholds, alerts, MQTT, DB, UI, physical FW) | Confirmed clean | Pass |
 | `A-P2-06` | Git hygiene (`diff --check`, author `Akash Das`, no remote, clean tree) | `22` commits before audit commit; clean tree | Pass |
+
+### 2026-12-29 — Phase 3, Task 1: Distance Pipeline Architecture Specification
+
+- **Validation Type:** Architecture & documentation review only (no pipeline code implemented yet).
+- **Planned Test Focus (Next Task):** Validator range/status/UTC checks, median filter startup/window/spike-rejection/step-change/reset/per-bin isolation, invalid reading bypass, `MeasuredDistance` raw+filtered preservation, `MeasurementRunner` single-cycle/max-cycles/stop/error-isolation with injected `sleep_fn`.

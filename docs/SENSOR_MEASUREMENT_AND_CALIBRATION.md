@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Virtual Sensor Implemented & Unit-Tested (Phase 2 Task 2) |
+| **Document Status** | Phase 3 Distance Pipeline Architecture Defined (Phase 3 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -190,3 +190,69 @@ Downstream modules depend only on `DistanceSensor` and `DistanceReading`, allowi
 | **Echo timeout** | Sensor triggered, but no echo returned before timeout window (`distance_cm = None`) | `False` | `TIMEOUT` |
 | **Sensor unavailable** | Virtual sensor disabled, disconnected, or not initialized (`distance_cm = None`) | `False` | `SENSOR_UNAVAILABLE` |
 | **Hardware error** | Simulated internal device/read fault distinct from timeout or availability (`distance_cm = None`) | `False` | `HARDWARE_ERROR` |
+
+---
+
+## 8. Phase 3 Distance Measurement Pipeline Architecture (Blueprint — Not Implemented Yet)
+
+> **Scope Boundary:** Phase 3 covers **distance acquisition, validation, per-bin median filtering, validated output, and controlled periodic execution only**. Fill-percentage calculation (Phase 4), alert thresholds (Phase 5), MQTT, SQLite, dashboard, and notifications are intentionally excluded.
+
+### 8.1 Pipeline Stages & Responsibilities
+
+```mermaid
+flowchart LR
+    ACQ["1. Acquisition (VirtualESP32Node / DistanceSensor)"] --> VAL["2. Validation (DistanceValidator)"]
+    VAL -->|"Valid (OK)"| FIL["3. Per-Bin Median Filter (MedianDistanceFilter)"]
+    VAL -->|"Invalid / Fault"| INV["Preserve raw, status, error; filtered = None"]
+    FIL --> OUT["4. MeasuredDistance (raw + filtered cm)"]
+    INV --> OUT
+    RUN["5. MeasurementRunner (sampling_interval_s)"] --> ACQ
+```
+
+| Stage | Component (Planned) | Responsibility |
+| :--- | :--- | :--- |
+| **Acquisition** | `DistanceSensor` / `VirtualESP32Node` | Reuse Phase 2 interfaces synchronously (`read_distance()` / `read_all()`) |
+| **Validation** | `DistanceValidator` | Verify finite numeric distance, range bounds (`min_distance_cm..max_distance_cm`), UTC timestamp, and `is_valid`/`status` consistency |
+| **Filtering** | `MedianDistanceFilter` | Reject isolated spikes using an independent sliding window per `bin_id` |
+| **Output** | `MeasuredDistance` | Immutable record exposing both `raw_distance_cm` and `filtered_distance_cm` plus filter metadata |
+| **Periodic Runner** | `MeasurementRunner` | Execute deterministic multi-bin cycles using `sampling_interval_s`, isolate per-bin errors, and support graceful stop |
+
+### 8.2 Median Filtering Strategy & Rationale
+
+- **Algorithm Choice:** Configurable **median filter** (preferred over moving average because it rejects single-reading ultrasonic spikes without distorting step changes).
+- **Window Size:** Default `window_size = 5` (odd integer `>= 1`; `window_size = 1` passes valid readings through unchanged).
+- **Startup Behavior:** Before the window fills (`1 <= k < window_size`), computes the median over the `k` valid samples collected so far; reports `filter_sample_count = k`.
+- **Invalid Readings:** **Excluded** from the sliding window so faults/timeouts never pollute filter state. Invalid readings pass through with `filtered_distance_cm = None`, `is_valid = False`, and original `raw_distance_cm` / `status` / `error_message` preserved.
+- **Sudden Legitimate Changes:** A bin emptying (`10 cm → 98 cm`) stabilizes within `ceil(window_size / 2)` (`3`) consecutive valid samples for `window_size = 5`. Explicit `reset(bin_id)` / `reset_all()` methods allow clearing state when desired.
+- **Per-Bin Isolation:** Independent `collections.deque(maxlen=window_size)` keyed by `bin_id`.
+- **Raw Value Access:** `raw_distance_cm` is always retained alongside `filtered_distance_cm`.
+
+### 8.3 Periodic Runner Design (`MeasurementRunner`)
+
+- **Execution Model:** Synchronous, single-threaded loop (no background threads or `asyncio` overhead; sensor models remain completely non-blocking).
+- **Sampling Interval:** Reads `sampling_interval_s` (validated `> 0`, default `5.0 s`) and invokes an injectable `sleep_fn` (default `time.sleep`) so unit tests run instantaneously.
+- **Multi-Bin Order:** Deterministic order matching `node.registered_bins`.
+- **Error Isolation:** An exception or invalid reading from one bin is captured as an invalid `MeasuredDistance` (`is_valid = False`, descriptive `error_message`) without interrupting remaining bins.
+- **Start / Stop / Graceful Shutdown:** Supports `run_once()`, `run(max_cycles=...)`, and `stop()` flag (plus clean `KeyboardInterrupt` handling for interactive CLI use).
+- **Timestamps:** Preserves each sensor reading's timezone-aware UTC `timestamp_utc`.
+
+### 8.4 Output Interface (`MeasuredDistance` — Blueprint)
+
+```python
+@dataclass(frozen=True)
+class MeasuredDistance:
+    bin_id: str
+    device_id: str
+    source: str
+    timestamp_utc: datetime          # Timezone-aware UTC
+    raw_distance_cm: float | None
+    filtered_distance_cm: float | None
+    is_valid: bool
+    status: SensorStatus
+    filter_name: str                 # "median" (or "none")
+    filter_window_size: int
+    filter_sample_count: int
+    error_message: str | None = None
+```
+
+No fill-percentage or bin-status threshold fields exist on `MeasuredDistance`.

@@ -227,3 +227,13 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Result:** **`Ran 77 tests in 0.011s — OK`** (`9` new Phase 5 unit tests + `68` Phase 2–4 regression tests)
 - **Compilation (`py_compile`) / Dependencies (`pip check`):** Both `exit code 0`
 - **Coverage Summary (`tests/test_alert_classifier.py`):** immutability & invariants, exact boundaries (`0.0`, `49.99`, `50.0`, `79.99`, `80.0`, `100.0%`), out-of-range/non-finite/malformed (`UNKNOWN`), invalid `FillLevelResult` never `NORMAL`, full transition lifecycle & duplicate suppression + direct `NORMAL → FULL`, outage preserving last valid status & recovery (unchanged vs changed), 3-bin independence & `reset()`/`reset_all()`, timestamp preservation & determinism, empty `bin_id` & `TypeError`.
+
+### 2026-12-29 — Phase 5, Task 3: Independent Edge-Case Testing Report (Simulated — Unit Tests)
+
+- **Test File Expanded:** `tests/test_alert_classifier.py` (`+6` new non-duplicate tests; `15` total Phase 5 unit tests; **integration tests not yet executed**)
+- **Command:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+- **Exit Code:** `0`
+- **Result:** **`Ran 83 tests in 0.009s — OK`** (`15` Phase 5 unit + `68` Phase 2–4 regression tests)
+- **Compilation (`py_compile`) / Dependencies (`pip check`):** Both `exit code 0`
+- **New Coverage Added:** tight threshold neighbors (`49.999999`, `50.000001`, `79.999999`, `80.000001`), boolean fill percentages (`True`, `False`), naive & non-UTC (`UTC+05:30`) timestamps, whitespace `bin_id` & unknown-bin `reset()` no-op, direct `FULL → NORMAL` transition, and 3 consecutive invalid readings preserving last valid state.
+- **Defects Found:** None. No production code modified.

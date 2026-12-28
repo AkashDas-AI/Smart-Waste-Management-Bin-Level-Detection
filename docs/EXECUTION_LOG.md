@@ -407,3 +407,12 @@ This log maintains a chronological record of every development action, implement
 - **Validation:** Storage tests `6/6 OK` (`0.289s`), full regression `137/137 OK` (`2.493s`, exit `0`), `-W error -m py_compile` exit `0`, `pip check` exit `0`, `git diff --check` clean.
 - **Documentation Updated:** `DATABASE_DESIGN.md`, `DOCUMENTATION_INDEX.md`, `MODULES_AND_IMPLEMENTATION.md`, `DEPENDENCIES_AND_CONFIGURATION.md`, `TESTING_REPORTS.md`, `EXECUTION_LOG.md`.
 - **Next Step:** Stop after Task 2 and submit report for independent review before starting Phase 8 Task 3.
+
+### 2026-12-29 — Phase 8, Task 3: Pipeline Persistence & Dashboard Historical Views Implemented
+
+- **Phase:** Phase 8 — Data Logging (Task 3)
+- **Author:** Akash Das
+- **Summary:** Integrated `storage/` into `dashboard/data_adapter.py` (`sample_once()` persists valid & invalid `TelemetryRecord` rows including `raw_distance_cm` & `filtered_distance_cm`, plus `NotificationEvent` rows with `event_id` idempotency; `last_storage_error` isolation; read-only history query/DataFrame helpers) and added `_render_history_section()` to `dashboard/app.py` (bin & time-range filters, summary metrics, empty/error states, telemetry & notification tables). Isolated existing `AppTest`/default-adapter test suites using temp `SQLITE_DB_PATH` overrides so tests never pollute `data/smart_waste.db`, and updated the two `len(at.dataframe)` assertions from `1` to `3`.
+- **Validation:** `tests/test_storage_integration.py` `3/3 OK`, full regression `140/140 OK` (`4.744s`, exit `0`), `-W error -m py_compile` exit `0`, `pip check` exit `0`, `git diff --check` clean, `data/` contains only `.gitkeep`.
+- **Documentation Updated:** `DOCUMENTATION_INDEX.md`, `MODULES_AND_IMPLEMENTATION.md`, `DATABASE_DESIGN.md`, `DASHBOARD_AND_ANALYTICS.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md`, `EXECUTION_LOG.md`.
+- **Next Step:** Stop after Task 3 and submit report for independent review before starting Phase 8 Task 4 (final audit).

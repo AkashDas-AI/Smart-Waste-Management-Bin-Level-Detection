@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | **Implemented & Audited** — Phase 6 closed; Phase 7 notification panel **implemented** |
+| **Document Status** | **Implemented & Tested** — Phase 6 closed; Phase 7 notifications & Phase 8 SQLite history **implemented** |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -80,12 +80,15 @@ class BinSnapshot:
 
 ---
 
-## 4. Historical Data Views
+## 4. Historical Data Views (Implemented — Phase 8 Task 3)
 
-- **Time-Range Selector:** View last hour, 24 hours, 7 days, 30 days, or custom date range.
-- **Bin Filter:** Inspect a single bin or compare multiple bins side by side.
-- **Tabular Reading Log:** Paginated/scrollable history with distance, fill percentage, status, source, and timestamp.
-- **Alert & Notification History:** Audit trail of when alerts triggered, resolved, and notifications were sent.
+- **Source & Isolation:** Backed by read-only queries through `PipelineDashboardAdapter` (`get_historical_telemetry`, `get_historical_notifications`, `get_storage_summary`, `historical_telemetry_dataframe`, `historical_notifications_dataframe`). Rendering or filtering history **never triggers `sample_once()`**.
+- **Storage Status & Error Banner:** Surfaces an explicit `st.error` banner when SQLite storage is unavailable or reports `last_storage_error`, without halting live simulation.
+- **Filters:** Bin selector (`All bins` or any configured bin ID) and time-range selector (`All time`, `Last 1 hour`, `Last 24 hours`, `Last 7 days`).
+- **Summary Metrics:** `Logged readings`, `Logged notifications`, `Hist. NORMAL`, `Hist. WARNING`, and `Hist. FULL`.
+- **Empty-Database State:** Displays a clear `st.info` message when no telemetry records have been logged yet.
+- **Tables:** Historical telemetry `st.dataframe` (including `raw_distance_cm`, `filtered_distance_cm`, `fill_percent`, `status`, `is_valid`, `error_message`) and historical notifications `st.dataframe` (`COLLECTION_REQUIRED` / `COLLECTION_RESOLVED` with correlation `notification_id`).
+- **Note:** Charts and trend analytics remain deferred to Phase 9.
 
 ---
 

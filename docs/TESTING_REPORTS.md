@@ -347,3 +347,22 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Full Regression Suite:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **`Ran 137 tests in 2.493s — OK`** (`REGRESSION_EXIT=0`; `6` new storage + `131` Phase 2–7 baseline).
 - **Strict Compilation (`-W error -m py_compile`) / Dependencies (`pip check`) / `git diff --check`:** Clean (`exit code 0`).
 - **Verified:** schema creation/reopening/repeatable init, refusal to overwrite newer schema version, valid & invalid telemetry preserving `raw_distance_cm` and `filtered_distance_cm`, multi-bin & UTC time-range queries, append-only notification correlation & duplicate `event_id` rejection, transaction rollback, and unavailable DB error isolation.
+
+---
+
+## Phase 8 — Task 3: Pipeline Persistence & Dashboard Historical Views (2026-12-29)
+
+- **Scope:** Integrate `storage/` into `dashboard/data_adapter.py` and `dashboard/app.py`, add read-only historical views, verify with deterministic temporary-DB tests, and isolate existing test suites from `data/smart_waste.db`.
+- **Commands & Results:**
+  - `.\.venv\Scripts\python.exe -m unittest tests/test_storage_integration.py -v` → **3/3 OK** (`0.942s`, exit `0`).
+  - `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **140/140 OK** (`4.744s`, exit `0`).
+    - Initial run before test updates had 2 expected failures (`len(at.dataframe)` was `3` instead of `1` in `test_dashboard_app.py` and `test_dashboard_integration.py` due to the 2 new history tables). Both assertions were updated to `3`.
+    - Test suites calling `build_default_adapter()` or `AppTest.from_file(...)` now redirect `SQLITE_DB_PATH` to `tempfile.TemporaryDirectory()` via `mock.patch.dict(os.environ, ...)`, and the test-generated `data/smart_waste.db` was removed.
+  - `.\.venv\Scripts\python.exe -W error -m py_compile ...` → **Exit 0** (no warnings/errors).
+  - `.\.venv\Scripts\python.exe -m pip check` → **No broken requirements found** (exit `0`).
+  - `git diff --check` → **Clean** (exit `0`, LF/CRLF notices only).
+- **Verified Behaviors:**
+  - `sample_once()` persists valid and invalid telemetry (retaining both `raw_distance_cm` and `filtered_distance_cm`) and newly emitted `COLLECTION_REQUIRED` / `COLLECTION_RESOLVED` events.
+  - Duplicate `event_id` writes are ignored without error; actual DB write failures are captured in `last_storage_error` without interrupting live simulation.
+  - Dashboard history section renders empty state, filtered telemetry & notification tables, summary metrics, and unavailable-DB error banner without triggering `sample_once()` on reruns.
+  - `data/` remains clean (`.gitkeep` only) after running the full suite.

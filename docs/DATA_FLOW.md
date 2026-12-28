@@ -4,16 +4,16 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 8 Persistence Flow Defined — Planned (Phase 8 Task 1) |
+| **Document Status** | Phase 8 Pipeline Persistence & Dashboard History Implemented (Phase 8 Task 3) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
 ## 1. End-to-End Data Flow Summary
 
-> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The pipeline through **Phase 8 (planned)** is:
+> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The implemented pipeline through **Phase 8 Task 3** is:
 >
-> `VirtualESP32Node` → **Phase 3 Validation/Filtering** → **Phase 4 Fill Calc** → **Phase 5 Status Classification** → **Phase 7 Notification Engine** → **Phase 8 `SQLiteDataLogger` (planned)** → **`telemetry_logs` & `notification_events`** (read-only queries back to Streamlit dashboard).
+> `VirtualESP32Node` → **Phase 3 Validation/Filtering** → **Phase 4 Fill Calc** → **Phase 5 Status Classification** → **Phase 7 Notification Engine** → **Phase 8 SQLite Repositories (`storage/`)** → **`telemetry_logs` & `notification_events`** (read-only queries back to Streamlit dashboard history views).
 >
 > Historical charts/analytics (Phase 9), MQTT publishing, and physical hardware remain outside Phase 8.
 

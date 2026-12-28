@@ -5,7 +5,7 @@
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
 | **Database Engine** | SQLite 3 (`sqlite3` stdlib — **Implemented in `storage/`**) |
-| **Document Status** | Phase 8 Storage Layer Implemented & Unit-Tested (Dashboard history deferred) |
+| **Document Status** | Phase 8 Storage Layer, Pipeline Persistence & Dashboard History Implemented & Tested |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -175,7 +175,7 @@ Logs when a full/near-full bin is emptied (either manually logged or inferred fr
 
 ## 6. Phase 8 Version 1 Implementation Schema (Implemented in `storage/`)
 
-> **Status:** **Implemented** in `storage/database.py` and `storage/repositories.py` (`6/6` unit tests passing with temporary DBs). Uses Python stdlib `sqlite3` (zero new dependencies) at `SQLITE_DB_PATH` (default `data/smart_waste.db`, git-ignored including `-wal`/`-shm` sidecars). Schema version tracked via `PRAGMA user_version = 1;`. Dashboard historical views are **not yet implemented**.
+> **Status:** **Implemented and tested** in `storage/database.py`, `storage/repositories.py`, `dashboard/data_adapter.py`, and `dashboard/app.py` (`6/6` storage unit tests + `3/3` integration tests passing with temporary DBs; `140/140` full suite). Uses Python stdlib `sqlite3` (zero new dependencies) at `SQLITE_DB_PATH` (default `data/smart_waste.db`, git-ignored including `-wal`/`-shm` sidecars). Schema version tracked via `PRAGMA user_version = 1;`.
 
 ### 6.1 Integration Point
 

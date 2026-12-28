@@ -31,3 +31,6 @@ __pycache__/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Private personal interview preparation notes (excluded from public GitHub)
+docs/interview-preparation/

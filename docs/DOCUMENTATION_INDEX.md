@@ -35,14 +35,16 @@ All files use **FULL CAPITAL LETTERS** with descriptive names and no numerical p
 | [DASHBOARD_AND_ANALYTICS.md](DASHBOARD_AND_ANALYTICS.md) | Real-time dashboard UI blueprint, historical views, data visualizations, and analytics metrics | Initialized |
 | [DEPENDENCIES_AND_CONFIGURATION.md](DEPENDENCIES_AND_CONFIGURATION.md) | Planned packages, Arduino/ESP32 libraries, broker tools, environment variables, and configuration structure | Initialized |
 | [EXECUTION_LOG.md](EXECUTION_LOG.md) | Chronological log of all completed actions, phase milestones, and documentation updates | Active |
-| [TESTING_REPORTS.md](TESTING_REPORTS.md) | Test strategy, validation checklists, and per-phase test execution reports | Pending Execution |
+| [TESTING_REPORTS.md](TESTING_REPORTS.md) | Test strategy, validation checklists, and per-phase test execution reports | Active (`148/148 OK`) |
 | [DEBUGGING_AND_KNOWN_ISSUES.md](DEBUGGING_AND_KNOWN_ISSUES.md) | Active/resolved issue tracker, troubleshooting guide, and debugging checklists | Initialized |
 
 ---
 
 ## Development Roadmap Overview
 
-The project is structured across **10 development phases**. None of these phases have started yet; each phase begins only upon explicit instruction.
+The project is structured across **10 development phases**. Phases **1–9 are completed and audited**; **Phase 10 (GitHub Upload)** has not started yet.
+
+> **Private Study Materials:** Personal interview-preparation notes live under `docs/interview-preparation/` and are intentionally excluded from Git tracking via `.gitignore`. Visual evidence assets (`12` PNGs, `SCREENSHOT_INDEX.md`, and read-only CSV exports) live in [`../images/`](../images/SCREENSHOT_INDEX.md).
 
 | Phase | Focus Area | Primary Docs Updated | Status |
 | :--- | :--- | :--- | :--- |

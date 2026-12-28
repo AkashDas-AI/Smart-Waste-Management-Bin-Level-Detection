@@ -175,7 +175,7 @@ Logs when a full/near-full bin is emptied (either manually logged or inferred fr
 
 ## 6. Phase 8 Version 1 Implementation Schema (Implemented in `storage/`)
 
-> **Status:** **Implemented and tested** in `storage/database.py`, `storage/repositories.py`, `dashboard/data_adapter.py`, and `dashboard/app.py` (`6/6` storage unit tests + `3/3` integration tests passing with temporary DBs; `140/140` full suite). Uses Python stdlib `sqlite3` (zero new dependencies) at `SQLITE_DB_PATH` (default `data/smart_waste.db`, git-ignored including `-wal`/`-shm` sidecars). Schema version tracked via `PRAGMA user_version = 1;`.
+> **Status:** **Implemented and tested** in `storage/database.py`, `storage/repositories.py`, `dashboard/data_adapter.py`, and `dashboard/app.py` (`6/6` storage unit tests + `3/3` integration tests passing with temporary DBs; **`148/148` full suite**). Current verified runtime database snapshot (`data/smart_waste.db`, git-ignored): **`303104` bytes**, **`772` telemetry rows**, **`5` notification rows**, `PRAGMA user_version = 1`, `PRAGMA integrity_check = ok`. Uses Python stdlib `sqlite3` (zero new dependencies) at `SQLITE_DB_PATH` (default `data/smart_waste.db`, git-ignored including `-wal`/`-shm` sidecars).
 
 ### 6.1 Integration Point
 

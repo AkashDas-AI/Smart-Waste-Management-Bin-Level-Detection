@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Blueprint (Pre-Execution) |
+| **Document Status** | Proposed Hardware Design — Not Physically Tested in Version 1 |
 | **Last Updated** | 2026-12-29 |
 
 ---

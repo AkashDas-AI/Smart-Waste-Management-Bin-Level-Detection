@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Local Broker Verified (Phase 1 Task 2) |
+| **Document Status** | Native Broker Verified (Standalone Loopback — Not Integrated with V1 Simulator) |
 | **Last Updated** | 2026-12-29 |
 
 ---

@@ -191,3 +191,12 @@ This log maintains a chronological record of every development action, implement
 - **Summary:** Designed and documented the modular distance-measurement pipeline (`DistanceValidator`, `MedianDistanceFilter`, `MeasuredDistance`, and synchronous `MeasurementRunner`) building directly on Phase 2 `VirtualHCSR04Sensor` and `VirtualESP32Node`. No pipeline code was implemented and Phase 4 functionality was not started.
 - **Documentation Updated:** `DOCUMENTATION_INDEX.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `MODULES_AND_IMPLEMENTATION.md`, `TESTING_REPORTS.md`, `DEBUGGING_AND_KNOWN_ISSUES.md`, `EXECUTION_LOG.md`.
 - **Next Step:** Await review and approval before implementing the distance-measurement pipeline in **Phase 3 – Task 2**.
+
+### 2026-12-29 — Phase 3, Task 2: Distance Validation, Filtering & Runner Implemented
+
+- **Phase:** Phase 3 — Distance Measurement (Task 2)
+- **Author:** Akash Das
+- **Summary:** Implemented `MeasuredDistance`, `DistanceValidator`, and `MedianDistanceFilter` in `backend/measurement_pipeline.py`, synchronous `MeasurementRunner` in `backend/measurement_runner.py`, exports in `backend/__init__.py`, and 20 deterministic unit tests in `tests/test_measurement_pipeline.py`. Zero Phase 4 or downstream functionality was added, and Phase 2 `simulator/` files remain untouched.
+- **Validation:** Full suite `39/39 OK` (`0.005s`, exit `0`), `py_compile` exit `0`, `pip check` exit `0`.
+- **Documentation Updated:** `DOCUMENTATION_INDEX.md`, `MODULES_AND_IMPLEMENTATION.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `TESTING_REPORTS.md`, `DEBUGGING_AND_KNOWN_ISSUES.md`, `EXECUTION_LOG.md`.
+- **Next Step:** Await review and approval before closing Phase 3 or starting Phase 4.

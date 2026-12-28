@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 3 Distance Pipeline Architecture Defined (Phase 3 Task 1) |
+| **Document Status** | Phase 3 Distance Pipeline Implemented & Unit-Tested (Phase 3 Task 2) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -193,7 +193,7 @@ Downstream modules depend only on `DistanceSensor` and `DistanceReading`, allowi
 
 ---
 
-## 8. Phase 3 Distance Measurement Pipeline Architecture (Blueprint — Not Implemented Yet)
+## 8. Phase 3 Distance Measurement Pipeline (Implemented in `backend/`)
 
 > **Scope Boundary:** Phase 3 covers **distance acquisition, validation, per-bin median filtering, validated output, and controlled periodic execution only**. Fill-percentage calculation (Phase 4), alert thresholds (Phase 5), MQTT, SQLite, dashboard, and notifications are intentionally excluded.
 
@@ -223,7 +223,7 @@ flowchart LR
 - **Window Size:** Default `window_size = 5` (odd integer `>= 1`; `window_size = 1` passes valid readings through unchanged).
 - **Startup Behavior:** Before the window fills (`1 <= k < window_size`), computes the median over the `k` valid samples collected so far; reports `filter_sample_count = k`.
 - **Invalid Readings:** **Excluded** from the sliding window so faults/timeouts never pollute filter state. Invalid readings pass through with `filtered_distance_cm = None`, `is_valid = False`, and original `raw_distance_cm` / `status` / `error_message` preserved.
-- **Sudden Legitimate Changes:** A bin emptying (`10 cm → 98 cm`) stabilizes within `ceil(window_size / 2)` (`3`) consecutive valid samples for `window_size = 5`. Explicit `reset(bin_id)` / `reset_all()` methods allow clearing state when desired.
+- **Sudden Legitimate Changes:** Tested with `window_size = 5` stepping from five `10.0 cm` readings to `98.0 cm` (`[10.0, 10.0, 98.0, 98.0, 98.0]` when the buffer contains purely `10.0 cm` values; adaptation speed depends on prior history contents). Explicit `reset(bin_id)` / `reset_all()` methods clear state when needed.
 - **Per-Bin Isolation:** Independent `collections.deque(maxlen=window_size)` keyed by `bin_id`.
 - **Raw Value Access:** `raw_distance_cm` is always retained alongside `filtered_distance_cm`.
 

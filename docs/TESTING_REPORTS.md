@@ -112,3 +112,16 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 
 - **Validation Type:** Architecture & documentation review only (no pipeline code implemented yet).
 - **Planned Test Focus (Next Task):** Validator range/status/UTC checks, median filter startup/window/spike-rejection/step-change/reset/per-bin isolation, invalid reading bypass, `MeasuredDistance` raw+filtered preservation, `MeasurementRunner` single-cycle/max-cycles/stop/error-isolation with injected `sleep_fn`.
+
+### 2026-12-29 — Phase 3, Task 2: Distance Pipeline & Runner Unit Test Report (Simulated)
+
+- **Test Command:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+- **Exit Code:** `0`
+- **Result:** **`Ran 39 tests in 0.005s — OK`** (`20` new pipeline/runner tests + `19` Phase 2 sensor tests)
+- **Compilation Check:** `py_compile` on `backend/__init__.py`, `backend/measurement_pipeline.py`, `backend/measurement_runner.py`, `tests/test_measurement_pipeline.py` → `exit code 0`
+- **Dependency Check:** `.\.venv\Scripts\python.exe -m pip check` → `No broken requirements found.` (`exit code 0`)
+- **Coverage Summary (`tests/test_measurement_pipeline.py`):**
+  - `TestMeasuredDistance` (3): valid/immutability, invalid construction, UTC & consistency checks
+  - `TestDistanceValidator` (5): valid boundaries, non-clamped out-of-range, preserved error details, non-finite/missing via bypassed reading, naive timestamp rejection
+  - `TestMedianDistanceFilter` (7): default/invalid window, startup & eviction, spike rejection, step-change (`[10.0, 10.0, 98.0, 98.0, 98.0]`), per-bin independence & reset, invalid exclusion, window size 1 pass-through
+  - `TestMeasurementRunner` (5): `run_once()` multi-bin, bounded cycles with injected monotonic clock/sleep, `stop()` callback, per-bin exception isolation, graceful `KeyboardInterrupt` shutdown

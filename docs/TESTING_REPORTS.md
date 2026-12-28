@@ -213,3 +213,8 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Git Audit:** `39` commits prior to checkpoint commit; `0` non-`Akash Das` authors; `.venv/` ignored; no remote; `git diff --check` clean.
 - **Defects Found:** None. No production code changed.
 - **Recommendation:** **APPROVE** Phase 4 closure (submitted for independent review; Phase 5 not started).
+
+### 2026-12-29 — Phase 5, Task 1: Alert Classification Architecture (Planned Tests Only)
+
+- **Validation Type:** Architecture & specification review only — **no implementation tests executed** (no Phase 5 code written).
+- **Planned Test Coverage (Phase 5 Task 2):** Exact boundaries (`0.0%`, `49.999%`, `50.0%`, `79.999%`, `80.0%`, `100.0%`), out-of-range/non-finite rejection (`UNKNOWN`), invalid `FillLevelResult` handling (never `NORMAL`), all transitions (`NORMAL↔WARNING`, `WARNING↔FULL`, `NORMAL↔FULL`), initial classification (`previous_status=None`, `status_changed=False`), duplicate suppression (`status_changed=False`), invalid reading preserving last valid state, recovery after invalid readings, multi-bin independent histories, and `reset()`/`reset_all()`.

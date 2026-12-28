@@ -5,8 +5,8 @@
 | **Project Title** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
 | **Documentation Directory** | `docs/` |
-| **Current Phase** | Phase 4 — Fill Level Calculation (Final Audit Completed — Awaiting Closure Approval) |
-| **Application Status** | Phase 2–4 implemented & integration-tested (`68/68 OK`); simulation-only Version 1 |
+| **Current Phase** | Phase 5 — Alert Logic (Task 1 Completed — Architecture Defined) |
+| **Application Status** | Phase 2–4 closed (`68/68 OK`); Phase 5 classification architecture defined (no code yet) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -48,8 +48,8 @@ The project is structured across **10 development phases**. None of these phases
 | Phase 1 | Environment Setup | `DEPENDENCIES_AND_CONFIGURATION.md`, `MODULES_AND_IMPLEMENTATION.md`, `EXECUTION_LOG.md` | Closed (Approved) |
 | Phase 2 | Sensor Setup | `HARDWARE_AND_CIRCUIT_DIAGRAM.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md` | Closed (Approved) |
 | Phase 3 | Distance Measurement | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Closed (Approved Checkpoint `e090fbf`) |
-| Phase 4 | Fill Level Calculation | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Audit Completed — Awaiting Approval |
-| Phase 5 | Alert Logic | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `TESTING_REPORTS.md` | Not Started |
+| Phase 4 | Fill Level Calculation | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Closed (Approved Checkpoint `d30ad71`) |
+| Phase 5 | Alert Logic | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | In Progress (Task 1 Completed) |
 | Phase 6 | Dashboard Integration | `DASHBOARD_AND_ANALYTICS.md`, `MODULES_AND_IMPLEMENTATION.md` | Not Started |
 | Phase 7 | Waste Collection Notification | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `MODULES_AND_IMPLEMENTATION.md` | Not Started |
 | Phase 8 | Data Logging | `DATABASE_DESIGN.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Not Started |

@@ -4,55 +4,83 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Blueprint (Pre-Execution) |
+| **Document Status** | Phase 5 Classification & Transition Architecture Defined (Phase 5 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
-## 1. Alert Classification Thresholds (Planned Defaults)
+## 1. Phase 5 Version 1 Classification Thresholds (Approved Specification)
 
-The Alert Engine evaluates each validated `fill_percentage` reading and assigns one of the operational states below. Thresholds will be configurable so operators can tune them without modifying logic code.
+The Phase 5 classifier evaluates validated Phase 4 `FillLevelResult` records using **exact thresholds without hysteresis** (Version 1 scope; no configurable thresholds in Phase 5):
 
-| Bin State | Default Fill Range | Indicator Color | Operational Meaning |
+| `BinStatus` | Fill Percentage Range | Indicator Color (Planned) | Operational Meaning |
 | :--- | :--- | :--- | :--- |
-| **NORMAL** | `0% – 69.9%` | Green | Sufficient capacity remaining; no collection required |
-| **WARNING** | `70.0% – 89.9%` | Amber / Yellow | Bin is nearing capacity; schedule collection soon |
-| **FULL** | `90.0% – 100.0%` | Red | Critical fill level; immediate waste collection required |
-| **FAULT** | Invalid / out-of-range | Gray / Purple | Sensor timeout, abnormal distance, or hardware fault |
-| **OFFLINE** | No heartbeat / LWT | Dark Gray | Device disconnected from MQTT broker |
+| **`NORMAL`** | `0.0% <= fill_percent < 50.0%` | Green | Sufficient capacity remaining |
+| **`WARNING`** | `50.0% <= fill_percent < 80.0%` | Amber / Yellow | Nearing capacity; plan collection |
+| **`FULL`** | `80.0% <= fill_percent <= 100.0%` | Red | Critical level; collection needed |
+| **`UNKNOWN`** | Invalid / out-of-range / non-finite / `is_valid=False` | Gray | Cannot classify safely (never coerced to `NORMAL`) |
 
----
+- Exact **`50.0%`** → **`WARNING`**.
+- Exact **`80.0%`** → **`FULL`**.
+- Exact **`100.0%`** → **`FULL`**.
+- Values outside **`[0.0, 100.0]`** or non-finite (`NaN`/`inf`) → rejected as **`UNKNOWN`** (`is_valid=False`).
 
-## 2. Alert State Machine
+### Proposed Output Data Model (`BinStatusResult` — Blueprint, Not Implemented Yet)
 
-```mermaid
-stateDiagram-v2
-    [*] --> NORMAL
-    NORMAL --> WARNING: fill >= 70%
-    WARNING --> FULL: fill >= 90%
-    NORMAL --> FULL: fill >= 90% (rapid jump)
+```python
+class BinStatus(Enum):
+    NORMAL = "NORMAL"
+    WARNING = "WARNING"
+    FULL = "FULL"
+    UNKNOWN = "UNKNOWN"
 
-    FULL --> WARNING: fill < 85% (hysteresis)
-    WARNING --> NORMAL: fill < 65% (hysteresis)
-    FULL --> NORMAL: fill < 65% (bin emptied)
-
-    NORMAL --> FAULT: invalid sensor reading
-    WARNING --> FAULT: invalid sensor reading
-    FULL --> FAULT: invalid sensor reading
-    FAULT --> NORMAL: valid reading recovered
+@dataclass(frozen=True)
+class BinStatusResult:
+    bin_id: str
+    fill_percent: float | None
+    status: BinStatus
+    is_valid: bool
+    previous_status: BinStatus | None
+    status_changed: bool
+    timestamp_utc: datetime
+    error_message: str | None = None
 ```
 
 ---
 
-## 3. Hysteresis & Debounce Strategy
+## 2. Alert State Machine & Transition Logic (Phase 5)
 
-When garbage levels hover right around a threshold (e.g., `69.8%` ↔ `70.2%`), naive threshold checks spam rapid duplicate alerts. To prevent flickering:
+```mermaid
+stateDiagram-v2
+    [*] --> NORMAL: initial fill < 50.0%
+    [*] --> WARNING: initial 50.0% <= fill < 80.0%
+    [*] --> FULL: initial fill >= 80.0%
+    NORMAL --> WARNING: fill >= 50.0%
+    WARNING --> FULL: fill >= 80.0%
+    NORMAL --> FULL: fill >= 80.0%
+    FULL --> WARNING: 50.0% <= fill < 80.0%
+    WARNING --> NORMAL: fill < 50.0%
+    FULL --> NORMAL: fill < 50.0%
+```
 
-1. **Hysteresis Buffer (e.g., 5%):**
-   - Escalate to `WARNING` at `≥ 70%`, but only clear back to `NORMAL` when fill drops below `65%`.
-   - Escalate to `FULL` at `≥ 90%`, but only step down to `WARNING` when fill drops below `85%`.
-2. **Consecutive Reading Confirmation (Optional):** Require `N` consecutive readings (e.g., 2–3) before triggering a state transition to filter out brief lid-open or acoustic glitches.
-3. **Notification Cooldown:** Avoid re-notifying the same bin for the exact same uncollected `FULL` state within a configurable cooldown interval (e.g., 30–60 minutes).
+- **Initial valid classification (no prior valid state):** `previous_status=None`, `status_changed=False` (baseline established; no prior state to transition from).
+- **Repeated identical valid status:** `previous_status == status`, `status_changed=False` (no duplicate transition event).
+- **Valid status change (`NORMAL↔WARNING`, `WARNING↔FULL`, `NORMAL↔FULL`):** `previous_status=<old valid>`, `status=<new valid>`, `status_changed=True`.
+- **Invalid `FillLevelResult`:** Returns `status=BinStatus.UNKNOWN`, `is_valid=False`, `fill_percent=None`, `previous_status=<last known valid status or None>`, `status_changed=False`. **Last known valid status is preserved internally** without emitting a fake transition.
+- **Recovery after invalid readings:** First valid reading is compared against the **last known valid status**:
+  - If same as before outage → `status_changed=False`.
+  - If different from before outage → `status_changed=True`.
+- **Multi-bin isolation:** Independent `_last_valid_status: dict[str, BinStatus]` per `bin_id`; one bin's invalid reading never affects another bin. Unknown/new bins start with `previous_status=None`.
+- **State reset:** `reset(bin_id)` and `reset_all()` clear stored history for tests and restarts.
+
+---
+
+## 3. Hysteresis Decision (Version 1)
+
+**Version 1 uses exact thresholds (`50.0%` and `80.0%`) without hysteresis or runtime-configurable thresholds.**
+
+- **Known Trade-off:** Readings hovering immediately around `50.0%` or `80.0%` (e.g., `49.9% ↔ 50.0%`) can trigger alternating transitions.
+- **Future Enhancement (Not in Phase 5):** Hysteresis buffers (e.g., `5%`), debounce counts, and cooldown windows remain documented as future enhancements for Phase 7+ / Version 2.
 
 ---
 

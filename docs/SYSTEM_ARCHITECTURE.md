@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 4 Fill Level Calculation Implemented & Unit-Tested (Phase 4 Task 2) |
+| **Document Status** | Phase 5 Alert Classification Architecture Defined (Phase 5 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---

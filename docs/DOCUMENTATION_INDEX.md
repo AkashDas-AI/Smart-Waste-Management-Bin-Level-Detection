@@ -5,8 +5,8 @@
 | **Project Title** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
 | **Documentation Directory** | `docs/` |
-| **Current Phase** | Phase 1 — Environment Setup (Audit Completed — Closure Recommended) |
-| **Application Status** | Scaffolding & Python `.venv` Configured (No application code implemented yet) |
+| **Current Phase** | Phase 2 — Sensor Setup (Task 1 Completed — Virtual Architecture Defined) |
+| **Application Status** | Version 1 is **simulation-only** (Virtual ESP32 + Virtual HC-SR04; no physical hardware) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -45,8 +45,8 @@ The project is structured across **10 development phases**. None of these phases
 
 | Phase | Focus Area | Primary Docs Updated | Status |
 | :--- | :--- | :--- | :--- |
-| Phase 1 | Environment Setup | `DEPENDENCIES_AND_CONFIGURATION.md`, `MODULES_AND_IMPLEMENTATION.md`, `EXECUTION_LOG.md` | Audit Completed — Closure Recommended |
-| Phase 2 | Sensor Setup | `HARDWARE_AND_CIRCUIT_DIAGRAM.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md` | Not Started |
+| Phase 1 | Environment Setup | `DEPENDENCIES_AND_CONFIGURATION.md`, `MODULES_AND_IMPLEMENTATION.md`, `EXECUTION_LOG.md` | Closed (Approved) |
+| Phase 2 | Sensor Setup | `HARDWARE_AND_CIRCUIT_DIAGRAM.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md` | In Progress (Task 1 Completed) |
 | Phase 3 | Distance Measurement | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `TESTING_REPORTS.md` | Not Started |
 | Phase 4 | Fill Level Calculation | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `TESTING_REPORTS.md` | Not Started |
 | Phase 5 | Alert Logic | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `TESTING_REPORTS.md` | Not Started |

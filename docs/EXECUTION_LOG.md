@@ -155,3 +155,15 @@ This log maintains a chronological record of every development action, implement
   - Honestly recorded that active port `1883` process identity, version, and binding address could **not** be directly inspected from inside the sandbox (`Get-Service` denied SCM access; `Get-NetTCPConnection`, `netstat`, and `Get-Process` returned empty).
   - Confirmed all 17 commits authored by `Akash Das`, no remote configured, clean working tree.
 - **Recommendation:** Approve **Phase 1 closure** (with optional host-side check of port `1883` listener binding before Phase 2/LAN exposure). Await explicit authorization before starting **Phase 2**.
+
+### 2026-12-29 — Phase 2, Task 1: Virtual Sensor Architecture & Specification
+
+- **Phase:** Phase 2 — Sensor Setup (Task 1)
+- **Author:** Akash Das
+- **Summary:** Defined and documented the **Version 1 simulation-only virtual sensor architecture** (`VirtualESP32Node`, `VirtualHCSR04Sensor`, `VirtualSensorConfig`, `DistanceReading`, `SensorStatus`, and `DistanceSensor` protocol), clearly separated from the future physical ESP32 + HC-SR04 deployment design. No simulator code was implemented and Phase 3 was not started.
+- **Key Decisions:**
+  - Version 1 uses `source = "virtual_esp32_hcsr04"` exclusively; zero physical hardware claimed or required.
+  - Virtual sensor layer produces raw `distance_cm` (plus validity/error metadata) only — no fill %, alerts, MQTT, DB, or dashboard logic.
+  - Default parameters aligned with HC-SR04 datasheet (`2.0–400.0 cm`) and `.env.example` (`100.0 cm` depth, `5.0 s` sampling interval).
+- **Documentation Updated:** `DOCUMENTATION_INDEX.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `MODULES_AND_IMPLEMENTATION.md`, `TESTING_REPORTS.md`, `DEBUGGING_AND_KNOWN_ISSUES.md`, `EXECUTION_LOG.md`.
+- **Next Step:** Await review/approval before implementing the virtual sensor module in the next Phase 2 task.

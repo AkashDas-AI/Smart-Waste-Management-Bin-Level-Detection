@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Blueprint (Pre-Execution) |
+| **Document Status** | Virtual Sensor Architecture Defined (Phase 2 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -98,8 +98,93 @@ Real garbage surfaces are irregular (plastic bags, bottles, angled items), so si
 
 ---
 
-## 6. Calibration Record Table
+## 6. Calibration Record Table (Future Physical Hardware Only)
 
 | Bin ID | Empty Distance (cm) | Full Distance (cm) | Usable Depth (cm) | Measured Error (cm) | Calibrated On | Verified |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `BIN-001` (Planned) | TBD | TBD | TBD | TBD | Pending | No |
+| `BIN-001` (Future HW) | TBD | TBD | TBD | TBD | Not Applicable (V1 is Virtual) | No |
+
+---
+
+## 7. Version 1 Virtual Sensor Architecture & Specification
+
+> **Mandatory V1 Constraint:** Version 1 is **entirely simulation-based**. No physical ESP32 or HC-SR04 hardware is present, connected, or physically validated. Sections 1–6 above document the acoustic physics and calibration model retained for future physical deployment.
+
+### 7.1 Virtual Device & Sensor Responsibilities
+
+- **Virtual ESP32 Node (`VirtualESP32Node`):** Represents a logical edge device with a unique `device_id` (e.g., `V-ESP32-BIN-001`), manages one or more virtual bin sensors, enforces the sampling interval, and attaches UTC timestamps and source metadata.
+- **Virtual HC-SR04 Sensor (`VirtualHCSR04Sensor`):** Produces **raw distance measurements in centimeters (`distance_cm`) only**, modeling configurable bin depth, HC-SR04 range limits, optional Gaussian noise, and explicit validity/error states.
+- **Strict Separation of Concerns:** The virtual sensor layer does **not** perform fill-percentage calculation (Phase 4), alert evaluation (Phase 5), MQTT publishing (later phase), SQLite logging (Phase 8), or dashboard rendering (Phase 6/9).
+
+### 7.2 Default Sensor Configuration Parameters & Rationale
+
+| Parameter | Type | Default | Rationale |
+| :--- | :--- | :--- | :--- |
+| `bin_id` | `str` | `"BIN-001"` | Unique logical bin identifier supporting multi-bin fleets |
+| `device_id` | `str` | `"V-ESP32-BIN-001"` | Virtual ESP32 node identity mirroring future hardware naming |
+| `source` | `str` | `"virtual_esp32_hcsr04"` | Explicitly distinguishes simulated readings from future `"esp32_hcsr04"` hardware |
+| `bin_depth_cm` | `float` | `100.0` | Realistic standard utility bin depth measured by a **top-mounted sensor looking straight down to the bin floor/waste surface**; matches `.env.example` `DEFAULT_EMPTY_DISTANCE_CM` |
+| `min_distance_cm` | `float` | `2.0` | HC-SR04 datasheet minimum measurable distance (blind zone) |
+| `max_distance_cm` | `float` | `400.0` | HC-SR04 datasheet maximum rated range |
+| `sampling_interval_s` | `float` | `5.0` | Matches `.env.example` `SIMULATOR_INTERVAL_SECONDS`; responsive without excessive volume |
+| `noise_enabled` | `bool` | `True` | Enables optional realistic jitter modeling irregular waste surfaces |
+| `noise_std_dev_cm` | `float` | `0.5` | Small Gaussian noise representative of typical ultrasonic surface variation |
+| `invalid_reading_probability` | `float` | `0.0` | Clean baseline by default; configurable (`> 0.0`) for fault-injection scenarios |
+| `seed` | `int \| None` | `None` | Optional PRNG seed enabling repeatable, deterministic automated tests |
+
+### 7.3 Proposed Python Software Interfaces (Blueprint — Not Implemented Yet)
+
+```python
+class SensorStatus(Enum):
+    OK = "OK"
+    OUT_OF_RANGE = "OUT_OF_RANGE"
+    TIMEOUT = "TIMEOUT"
+    SENSOR_UNAVAILABLE = "SENSOR_UNAVAILABLE"
+    HARDWARE_ERROR = "HARDWARE_ERROR"
+
+@dataclass(frozen=True)
+class VirtualSensorConfig:
+    bin_id: str = "BIN-001"
+    device_id: str = "V-ESP32-BIN-001"
+    bin_depth_cm: float = 100.0
+    min_distance_cm: float = 2.0
+    max_distance_cm: float = 400.0
+    sampling_interval_s: float = 5.0
+    noise_enabled: bool = True
+    noise_std_dev_cm: float = 0.5
+    invalid_reading_probability: float = 0.0
+    seed: int | None = None
+
+@dataclass(frozen=True)
+class DistanceReading:
+    bin_id: str
+    device_id: str
+    source: str                      # "virtual_esp32_hcsr04" (future HW: "esp32_hcsr04")
+    timestamp_utc: str               # ISO-8601 UTC timestamp
+    distance_cm: float | None        # None when reading fails / unavailable
+    is_valid: bool
+    status: SensorStatus
+    error_message: str | None = None
+
+class DistanceSensor(Protocol):
+    def read_distance(self) -> DistanceReading: ...
+```
+
+Downstream modules depend only on `DistanceSensor` and `DistanceReading`, allowing a future physical ESP32/HC-SR04 adapter to replace `VirtualHCSR04Sensor` without modifying downstream code.
+
+### 7.4 Planned Simulation Scenarios (Not Physical Test Results)
+
+> **Geometry Assumption:** All distances assume a **top-mounted sensor measuring downward to the waste surface** (larger distance = emptier bin; smaller distance = fuller bin). A **full-bin reading of approximately `10.0 cm`** is a **valid** measurement inside the proposed **`2.0–400.0 cm`** HC-SR04 range (safely above the `2.0 cm` blind zone).
+
+| Scenario | Expected Virtual Distance Behavior | `is_valid` | `status` |
+| :--- | :--- | :--- | :--- |
+| **Empty bin** | Near `bin_depth_cm` (e.g., `~100.0 cm`) from top-mounted sensor to bin floor | `True` | `OK` |
+| **Partially filled bin** | Mid-range distance (e.g., `~50.0–65.0 cm`) | `True` | `OK` |
+| **Nearly full bin** | Small clearance above full mark (e.g., `~18.0–25.0 cm`) | `True` | `OK` |
+| **Full bin** | Near full clearance (e.g., `~10.0 cm`; valid within `2.0–400.0 cm`) | `True` | `OK` |
+| **Changing waste level** | Gradual decrease simulating accumulation + step increase simulating emptying | `True` | `OK` |
+| **Measurement noise** | Small Gaussian spread (`±noise_std_dev_cm`) around target distance | `True` | `OK` |
+| **Out-of-range reading** | Reading `< min_distance_cm` (`2.0 cm`) or `> max_distance_cm` (`400.0 cm`) | `False` | `OUT_OF_RANGE` |
+| **Echo timeout** | Sensor triggered, but no echo returned before timeout window (`distance_cm = None`) | `False` | `TIMEOUT` |
+| **Sensor unavailable** | Virtual sensor disabled, disconnected, or not initialized (`distance_cm = None`) | `False` | `SENSOR_UNAVAILABLE` |
+| **Hardware error** | Simulated internal device/read fault distinct from timeout or availability (`distance_cm = None`) | `False` | `HARDWARE_ERROR` |

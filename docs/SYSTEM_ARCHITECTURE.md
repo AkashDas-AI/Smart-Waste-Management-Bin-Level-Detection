@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Blueprint (Pre-Execution) |
+| **Document Status** | Version 1 Virtual Architecture Defined (Phase 2 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -13,10 +13,12 @@
 
 The **Smart Waste Management & Bin Level Detection System** follows a standard multi-layer **IoT architecture** designed to measure garbage bin fill levels in real time, transmit telemetry reliably over MQTT, persist historical readings in SQLite, detect threshold-based alert conditions, notify collection operators, and display live and analytical views on a dashboard.
 
-To support development and testing both with and without physical hardware, the **Perception Layer** supports two interchangeable publishers that share the exact same MQTT payload contract:
+> **Version 1 Scope Constraint:** **Version 1 is 100% simulation-based.** No physical ESP32, HC-SR04, or other hardware is connected or validated in Version 1. The **Virtual ESP32 + Virtual HC-SR04** Python layer implements the perception interface, while the physical ESP32 + HC-SR04 design is retained strictly as the **intended future deployment architecture**.
 
-- **Physical Edge Node:** ESP32 microcontroller paired with an HC-SR04 ultrasonic sensor.
-- **Software Simulator:** Python-based simulator generating realistic bin fill telemetry.
+To support seamless evolution from simulation to future hardware deployment, the **Perception Layer** defines a common `DistanceSensor` interface so downstream modules remain decoupled from the physical/virtual source:
+
+- **Version 1 (Active Scope — Virtual):** Python-based Virtual ESP32 node & Virtual HC-SR04 ultrasonic sensor (`source = "virtual_esp32_hcsr04"`).
+- **Future Deployment Design (Not Implemented in V1):** Physical ESP32 microcontroller paired with an HC-SR04 ultrasonic sensor (`source = "esp32_hcsr04"`).
 
 ---
 
@@ -25,8 +27,8 @@ To support development and testing both with and without physical hardware, the 
 ```mermaid
 flowchart TB
     subgraph Perception["1. Perception / Edge Layer"]
-        HW["ESP32 + HC-SR04 Ultrasonic Sensor"]
-        SIM["Python Bin Telemetry Simulator"]
+        VSIM["V1 (Active Scope): Virtual ESP32 + Virtual HC-SR04 (Python)"]
+        HW["Future Deployment: Physical ESP32 + HC-SR04"]
     end
 
     subgraph Transport["2. Communication / Broker Layer"]
@@ -50,8 +52,8 @@ flowchart TB
         ANALYTICS["Historical Data Visualization & Analytics"]
     end
 
-    HW -- "MQTT Publish (JSON)" --> MQTT
-    SIM -- "MQTT Publish (JSON)" --> MQTT
+    VSIM -- "MQTT Publish (JSON)" --> MQTT
+    HW -. "Future: Same JSON Contract" .-> MQTT
     MQTT -- "MQTT Subscribe" --> SUB
     SUB --> CALC
     CALC --> ALERT

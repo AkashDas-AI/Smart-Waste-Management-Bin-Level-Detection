@@ -67,6 +67,7 @@ When each phase is implemented, record the actual file path, key classes/functio
 | Python Virtual Environment | `.venv/` | `Python 3.11.0`, `pip 26.3.1`, `paho-mqtt 2.2.0`, `streamlit 1.69.0`, `pandas 3.1.2` | Implemented and tested |
 | Root Config & Repo Metadata | `.gitignore`, `.env.example`, `requirements.txt`, `docker-compose.yml`, `mosquitto/config/mosquitto.conf`, `README.md` | `LICENSE` pending Akash Das decision | Implemented and tested |
 | Application Modules | — | No firmware/backend/dashboard code yet | Pending |
+| Virtual Sensor Architecture (`VirtualSensorConfig`, `DistanceReading`, `SensorStatus`, `DistanceSensor`, `VirtualHCSR04Sensor`, `VirtualESP32Node`) | `docs/SENSOR_MEASUREMENT_AND_CALIBRATION.md` (design spec only) | Version 1 is **simulation-only**; physical ESP32/HC-SR04 retained as future deployment design | Pending (Architecture Defined in Phase 2 Task 1) |
 
 ---
 

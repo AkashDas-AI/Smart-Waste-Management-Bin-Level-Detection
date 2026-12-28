@@ -76,3 +76,9 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 | `A-P1-06` | Active port `1883` process identity & binding address | Restricted inside sandbox (`Get-Service` denied SCM access; `netstat`/`Get-Process` empty) | Partial |
 | `A-P1-07` | Docker & Docker Compose availability | Not installed (accurately documented; optional for local dev) | Partial |
 | `A-P1-08` | Git history, author `Akash Das`, no remote, clean tree | All 17 commits authored by `Akash Das`; no remote; clean working tree | Pass |
+
+### 2026-12-29 — Phase 2, Task 1: Virtual Sensor Architecture Specification
+
+- **Validation Type:** Architecture & documentation review only (no simulator code written, no physical hardware tests applicable).
+- **Version 1 Constraint:** No physical ESP32 or HC-SR04 exists; future tests for `VirtualHCSR04Sensor` and `VirtualESP32Node` will be classified strictly as **Simulated** / **Unit-tested**, never as physically tested hardware.
+- **Planned Scenarios Recorded:** Empty bin, partially filled, nearly full, full, changing waste level, measurement noise, invalid/out-of-range (`< 2.0 cm` or `> 400.0 cm`), and sensor failure/unavailable (`TIMEOUT`, `SENSOR_UNAVAILABLE`, `HARDWARE_ERROR`).

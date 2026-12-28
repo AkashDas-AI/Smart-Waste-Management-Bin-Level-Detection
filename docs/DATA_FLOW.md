@@ -4,14 +4,16 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Blueprint (Pre-Execution) |
+| **Document Status** | Version 1 Virtual Perception Flow Defined (Phase 2 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
 ## 1. End-to-End Data Flow Summary
 
-Telemetry moves through the system in a deterministic pipeline from physical distance sensing (or simulation) to persistent storage, alerting, notification, and visualization:
+> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer emitting raw `DistanceReading` records in centimeters (`source = "virtual_esp32_hcsr04"`). Downstream fill-percentage calculation, MQTT publishing, persistence, alerting, and dashboard visualization remain cleanly separated for subsequent phases.
+
+Telemetry moves through the system in a deterministic pipeline from virtual distance sensing (or future physical sensing) to persistent storage, alerting, notification, and visualization:
 
 1. **Measure:** The HC-SR04 emits an ultrasonic pulse and measures echo return duration (or the Python simulator generates a synthetic distance).
 2. **Calculate:** Distance (cm) is computed from pulse duration, then mapped to fill percentage (`0%–100%`) using calibrated empty and full distances.

@@ -4,18 +4,18 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 5 Classification & Transition Implemented & Unit-Tested (Phase 5 Task 2) |
+| **Document Status** | Phase 6 Dashboard Data Flow Defined — Planned (Phase 6 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
 ## 1. End-to-End Data Flow Summary
 
-> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer emitting raw `DistanceReading` records (`source = "virtual_esp32_hcsr04"`). The active pipeline flow through **Phase 5** is:
+> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The pipeline through **Phase 6 (planned)** is:
 >
-> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** → **Phase 5 `BinStatusClassifier`** → **`BinStatusResult`** (`NORMAL` / `WARNING` / `FULL` / `UNKNOWN` + transition tracking).
+> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** → **Phase 5 `BinStatusClassifier`** → **`BinStatusResult`** → **Phase 6 `PipelineDashboardAdapter` (planned)** → **`BinSnapshot`** → **Streamlit UI (planned)**.
 >
-> Dashboard integration (Phase 6), notifications (Phase 7), SQLite persistence (Phase 8), visualization (Phase 9), and MQTT publishing remain strictly outside Phase 5.
+> Notifications (Phase 7), SQLite persistence (Phase 8), historical visualization/analytics (Phase 9), and MQTT publishing remain strictly outside Phase 6.
 
 Telemetry moves through the system in a deterministic pipeline from virtual distance sensing (or future physical sensing) to persistent storage, alerting, notification, and visualization:
 

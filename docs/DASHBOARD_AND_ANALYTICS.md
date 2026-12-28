@@ -4,14 +4,50 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Blueprint (Pre-Execution) |
+| **Document Status** | **Planned** — Phase 6 Architecture Defined (Not Implemented Yet) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
-## 1. Dashboard Goals
+## 1. Dashboard Goals (Planned — Phase 6)
 
-The monitoring dashboard gives operators a clear, real-time view of every bin's fill level, health, active alerts, and historical waste accumulation patterns. The specific UI framework (e.g., Streamlit, Flask/FastAPI + frontend, etc.) will be confirmed prior to Phase 9.
+> **Status:** **Planned / Architecture Only** — no Streamlit dashboard code has been created or tested yet. Version 1 is **100% simulation-based** (`source = "virtual_esp32_hcsr04"`).
+
+The Phase 6 **Streamlit** dashboard presents live simulated bin state by consuming the existing Phase 2–5 pipeline outputs **without reimplementing** measurement, validation, median filtering, fill-percentage calculation, or status classification (`NORMAL`: `[0, 50)`, `WARNING`: `[50, 80)`, `FULL`: `[80, 100]`, invalid: `UNKNOWN`).
+
+### Planned Component Structure (`dashboard/`)
+
+| Planned File | Responsibility |
+| :--- | :--- |
+| `dashboard/data_adapter.py` | Pure Python (UI-free, unit-testable) adapter holding `BinSnapshot` and `PipelineDashboardAdapter`: runs single-cycle `MeasurementRunner.run_once()` → `FillLevelCalculator.calculate()` → `BinStatusClassifier.classify()`, and converts snapshots to a `pandas.DataFrame` |
+| `dashboard/app.py` | Thin Streamlit UI rendering title, **Simulation-Only** banner, KPI summary row, multi-bin cards, Pandas overview table, manual refresh, and optional controlled auto-refresh |
+
+### Planned Adapter Data Contract (`BinSnapshot`)
+
+```python
+@dataclass(frozen=True)
+class BinSnapshot:
+    bin_id: str
+    device_id: str
+    source: str                      # "virtual_esp32_hcsr04" (future HW: "esp32_hcsr04")
+    filtered_distance_cm: float | None
+    bin_depth_cm: float | None
+    fill_percent: float | None       # Unrounded internally; display rounded to 1 decimal in UI
+    status: BinStatus                # NORMAL | WARNING | FULL | UNKNOWN
+    previous_status: BinStatus | None
+    status_changed: bool
+    is_valid: bool
+    timestamp_utc: datetime
+    error_message: str | None = None
+```
+
+### State Management, Refresh & Error Handling (Planned)
+
+- **Session State (`st.session_state`):** Initialize one `PipelineDashboardAdapter` (single `VirtualESP32Node`, `MeasurementRunner`, `MedianDistanceFilter`, `FillLevelCalculator`, `BinStatusClassifier`) once per session to prevent duplicate runners or lost filter/status history on reruns. Store the latest `snapshots` list in session state.
+- **Refresh Strategy:** Default to explicit manual refresh (`Sample / Refresh` button); optional controlled auto-refresh honors `DASHBOARD_REFRESH_SECONDS` without background threads or busy-loops.
+- **Error Handling:** `UNKNOWN` / invalid readings render clearly with a gray badge, `N/A` for missing distance/fill %, and preserved `error_message` (never coerced to `NORMAL` or `0%`). Unexpected per-bin errors are isolated and surfaced without crashing the UI.
+- **Graceful Reset / Shutdown:** Provide a clean reset control calling filter/classifier `reset_all()`; no persistent handles or background threads exist to leak on exit.
+- **Deferred (Out of Scope for Phase 6):** Notifications (Phase 7), SQLite persistence (Phase 8), historical charts/analytics (Phase 9), MQTT integration, and physical hardware connectivity.
 
 ---
 
@@ -63,4 +99,4 @@ The monitoring dashboard gives operators a clear, real-time view of every bin's 
 | **Collection Frequency** | `collection_events` | Count pickups per bin over a day/week/month |
 | **Peak Fill Hours / Days** | `bin_readings` | Optimize collection schedules around high-waste periods |
 | **Alert Resolution Time** | `alerts` | Track average time from `FULL` alert to bin emptying |
-| **Simple Overflow Estimate (Optional)** | Recent linear slope of `bin_readings` | Estimate time remaining until a bin hits `90%` (`FULL`) |
+| **Simple Overflow Estimate (Optional)** | Recent linear slope of `bin_readings` | Estimate time remaining until a bin hits `80%` (`FULL`, aligned with Version 1 threshold) |

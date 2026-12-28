@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | **Implemented & Tested** — Phase 6 Task 3 (`13` dashboard tests; Task 4 integration pending) |
+| **Document Status** | **Implemented & Integration-Tested** — Phase 6 Task 4 (`20` dashboard tests; Task 5 audit pending) |
 | **Last Updated** | 2026-12-29 |
 
 ---

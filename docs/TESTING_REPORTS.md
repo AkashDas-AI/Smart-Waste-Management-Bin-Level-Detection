@@ -278,3 +278,13 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Compilation (`py_compile`) / Dependencies (`pip check`) / `git diff --check`:** All clean (`exit code 0`).
 - **Auto-Refresh Timing Limitation:** Real wall-clock `@st.fragment(run_every=...)` timer cadence and stopping after toggle-off cannot be deterministically verified in headless `AppTest`; recommended as a brief manual browser check.
 - **Minor Observation:** Harmless `DeprecationWarning: invalid escape sequence '\.'` in `dashboard/app.py` docstring line 7 (`.\.venv\...`); non-blocking.
+
+### 2026-12-29 — Phase 6, Task 4: End-to-End Dashboard Integration Test Report (Simulated)
+
+- **Test File:** `tests/test_dashboard_integration.py` (`7` scenarios: A–G)
+- **Command:** `.\.venv\Scripts\python.exe -m unittest tests/test_dashboard_integration.py -v` → **`Ran 7 tests in 0.693s — OK`** (`INT_EXIT=0`)
+- **Full Regression Suite:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **`Ran 110 tests in 1.461s — OK`** (`REGRESSION_EXIT=0`; `7` new integration + `13` Phase 6 dashboard + `90` Phase 2–5 regression)
+- **Strict Compilation (`-W error -m py_compile`):** Clean (`PYCOMPILE_EXIT=0`; docstring `DeprecationWarning` resolved via raw docstring `r"""..."""` in `dashboard/app.py`).
+- **Dependencies (`pip check`) / `git diff --check`:** Clean (`exit code 0`).
+- **Scenarios Verified:** A (4-bin consistency across adapter/KPIs/DataFrame/AppTest), B (accumulation & full IEEE-754 precision), C (disposal median filter adaptation), D (exact `49.999999%/50.0%/79.999999%/80.0%` boundaries via exact-value stub since `VirtualHCSR04Sensor` rounds to `0.01 cm`), E (faults & recovery preserving history), F (independent depths & missing-depth isolation), G (AppTest session/sampling/reset lifecycle).
+- **Manual Browser Verification Limitation:** Interactive wall-clock `@st.fragment(run_every=...)` timer cadence verification was **not** performed in this headless agent session; retained explicitly as an unresolved manual check.

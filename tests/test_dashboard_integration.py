@@ -98,8 +98,8 @@ class TestDashboardEndToEndIntegration(unittest.TestCase):
         self.assertFalse(at.exception)
         app_snaps = at.session_state["latest_snapshots"]
         self.assertEqual([s.status for s in app_snaps], [BinStatus.NORMAL, BinStatus.WARNING, BinStatus.FULL, BinStatus.UNKNOWN])
-        # Live overview table + historical telemetry table + historical notifications table.
-        self.assertEqual(len(at.dataframe), 3)
+        # Live overview + per-bin operational summary + historical telemetry + historical notifications.
+        self.assertEqual(len(at.dataframe), 4)
 
     def test_scenario_b_waste_accumulation_and_precision_preservation(self) -> None:
         node = VirtualESP32Node("V-ESP32-INT")

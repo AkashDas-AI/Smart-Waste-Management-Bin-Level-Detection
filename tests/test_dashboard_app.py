@@ -67,8 +67,8 @@ class TestDashboardApp(unittest.TestCase):
         metric_values = [m.value for m in at.metric]
         self.assertIn("N/A", metric_values)
         self.assertTrue(len(at.error) >= 1)
-        # Live overview table + historical telemetry table + historical notifications table.
-        self.assertEqual(len(at.dataframe), 3)
+        # Live overview + per-bin operational summary + historical telemetry + historical notifications.
+        self.assertEqual(len(at.dataframe), 4)
 
     def test_ordinary_rerun_keeps_snapshots_and_single_adapter(self) -> None:
         at = self._load()

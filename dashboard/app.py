@@ -1,4 +1,4 @@
-"""Thin Streamlit presentation layer for simulated bin monitoring (Phase 6).
+r"""Thin Streamlit presentation layer for simulated bin monitoring (Phase 6).
 
 Consumes PipelineDashboardAdapter without reimplementing measurement,
 fill-level calculation, or alert-classification logic.

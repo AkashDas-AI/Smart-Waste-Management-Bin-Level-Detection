@@ -315,3 +315,12 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Strict Compilation (`-W error -m py_compile`) / Dependencies (`pip check`) / `git diff --check`:** Clean (`exit code 0`).
 - **Semantics Note:** Exactly-once generation and delivery applies within the running **in-memory session** only (not durable across application restarts). Resetting notification state while a bin remains `FULL` discards active tracking and allows a fresh `COLLECTION_REQUIRED` event on the next `FULL` sample.
 - **Defects Found:** None. No production code modified.
+
+### 2026-12-29 — Phase 7, Task 4: End-to-End Notification Integration Test Report (Simulated)
+
+- **Test File:** `tests/test_notification_integration.py` (`8` scenarios: A–H)
+- **Integration Command:** `.\.venv\Scripts\python.exe -m unittest tests/test_notification_integration.py -v` → **`Ran 8 tests in 0.658s — OK`** (`NOTIF_INT_EXIT=0`).
+- **Full Regression Suite:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **`Ran 131 tests in 2.194s — OK`** (`REGRESSION_EXIT=0`; `8` new integration + `13` Phase 7 unit/dashboard-notif + `110` Phase 2–6 baseline).
+- **Strict Compilation (`-W error -m py_compile`) / Dependencies (`pip check`) / `git diff --check`:** Clean (`exit code 0`).
+- **Scenarios Verified:** A (initial 4-bin state & shared console/dashboard event), B (accumulation triggers single alert), C (FULL persistence & rerun duplicate suppression via `AppTest`), D (collection & resolution respecting `window_size=5` median filter + matching `notification_id`), E (`UNKNOWN` preservation & recovery), F (multi-bin independence & distinct IDs), G (repeated cycles `NORMAL→WARNING→FULL→WARNING→NORMAL→FULL`), H (console failure isolation).
+- **Production Changes Required:** None (tests-only commit).

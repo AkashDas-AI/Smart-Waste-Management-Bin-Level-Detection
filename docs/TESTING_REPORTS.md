@@ -152,3 +152,8 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Git Audit:** `30` commits prior to checkpoint commit; `0` non-`Akash Das` authors; `.venv/` ignored; no remote configured; `git diff --check` clean.
 - **Defects Found:** None. No application logic modified.
 - **Recommendation:** **APPROVE** Phase 3 checkpoint for independent review (no automatic closure declared).
+
+### 2026-12-29 — Phase 4, Task 1: Fill Level Calculation Architecture (Planned Tests Only)
+
+- **Validation Type:** Architecture & specification review only — **no implementation tests executed** (no Phase 4 code written).
+- **Planned Test Coverage (Phase 4 Task 2):** `0%`, `50%`, `90%`, `100%` fill points, clamping when `distance_cm > bin_depth_cm` (`0.0%`), invalid `MeasuredDistance` propagation, missing/non-finite distance, invalid `bin_depth_cm` rejection, unknown `bin_id` handling, multi-bin independent depths, metadata preservation, and floating-point tolerance (`places=6`).

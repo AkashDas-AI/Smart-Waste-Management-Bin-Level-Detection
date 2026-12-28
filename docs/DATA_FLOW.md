@@ -4,18 +4,18 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 3 Distance Pipeline Flow Defined (Phase 3 Task 1) |
+| **Document Status** | Phase 4 Fill Calculation Flow Defined (Phase 4 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
 ## 1. End-to-End Data Flow Summary
 
-> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer emitting raw `DistanceReading` records (`source = "virtual_esp32_hcsr04"`). **Phase 3** defines the modular distance-measurement pipeline sitting immediately downstream of raw acquisition:
+> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer emitting raw `DistanceReading` records (`source = "virtual_esp32_hcsr04"`). The active pipeline flow through **Phase 4** is:
 >
-> `DistanceSensor` / `VirtualESP32Node` → **Acquisition** → **Validation** (`DistanceValidator`) → **Per-Bin Median Filtering** (`MedianDistanceFilter`) → **`MeasuredDistance`** (raw + filtered distance in `cm` only) → controlled **`MeasurementRunner`**.
+> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** (`fill_percent` in `[0.0, 100.0]`, using `filtered_distance_cm` only).
 >
-> Fill-percentage calculation (Phase 4), alert logic (Phase 5), MQTT publishing, SQLite persistence, and dashboard rendering remain strictly outside Phase 3.
+> Status classification (`NORMAL`/`WARNING`/`FULL`), alert logic (Phase 5), MQTT publishing, SQLite persistence, and dashboard rendering remain strictly outside Phase 4.
 
 Telemetry moves through the system in a deterministic pipeline from virtual distance sensing (or future physical sensing) to persistent storage, alerting, notification, and visualization:
 

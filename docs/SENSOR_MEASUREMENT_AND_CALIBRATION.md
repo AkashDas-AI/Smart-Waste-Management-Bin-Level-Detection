@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 3 Distance Pipeline Verified End-to-End (Simulated, Phase 3 Task 3) |
+| **Document Status** | Phase 4 Fill Level Calculation Architecture Defined (Phase 4 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -256,3 +256,56 @@ class MeasuredDistance:
 ```
 
 No fill-percentage or bin-status threshold fields exist on `MeasuredDistance`.
+
+---
+
+## 9. Phase 4 Fill Level Calculation Architecture (Blueprint — Not Implemented Yet)
+
+> **Scope Boundary:** Phase 4 converts validated, filtered Phase 3 `MeasuredDistance` outputs into `FillLevelResult` percentages (`0.0–100.0`). Status classification (`NORMAL`/`WARNING`/`FULL`), alerts, notifications, MQTT, SQLite, dashboard, and physical hardware remain strictly outside Phase 4.
+
+### 9.1 Formula & Assumptions
+
+Version 1 uses the single-depth formula:
+
+$$\text{fill\_percent} = \min\!\left(100.0,\; \max\!\left(0.0,\; \frac{\text{bin\_depth\_cm} - \text{distance\_cm}}{\text{bin\_depth\_cm}} \times 100.0\right)\right)$$
+
+- **Input Distance:** Uses `MeasuredDistance.filtered_distance_cm` **only** — never `raw_distance_cm`.
+- **Sensor Geometry:** Assumes a top-mounted sensor looking downward to the waste surface.
+- **Note vs. Section 3:** Section 3 documents the general two-point calibration (`EMPTY_DISTANCE_CM`, `FULL_DISTANCE_CM`) retained for future physical deployment; Phase 4 Version 1 uses `bin_depth_cm` directly per bin.
+
+### 9.2 Output Data Model (`FillLevelResult` — Blueprint)
+
+```python
+@dataclass(frozen=True)
+class FillLevelResult:
+    bin_id: str
+    device_id: str
+    source: str
+    timestamp_utc: datetime          # Preserved from MeasuredDistance (timezone-aware UTC)
+    distance_cm: float | None        # Preserved filtered_distance_cm used in calculation
+    bin_depth_cm: float | None       # Configured per-bin depth (None if unknown/missing)
+    fill_percent: float | None       # Unrounded float in [0.0, 100.0], or None if invalid
+    is_valid: bool
+    error_message: str | None = None
+```
+
+Metadata (`bin_id`, `device_id`, `source`, `timestamp_utc`) is preserved verbatim from `MeasuredDistance`.
+
+### 9.3 Validation & Edge-Case Decisions
+
+| Condition | Expected `FillLevelResult` Behavior | Rationale |
+| :--- | :--- | :--- |
+| Invalid `MeasuredDistance` (`is_valid=False` / `status != OK`) | `is_valid=False`, `fill_percent=None`, preserve `error_message` | Never generate a fill % from an invalid sensor reading |
+| Missing `filtered_distance_cm` (`None`) | `is_valid=False`, `fill_percent=None` | No filtered measurement available |
+| Non-finite `distance_cm` (`NaN` / `inf`) | `is_valid=False`, `fill_percent=None` | Guard against malformed input |
+| Zero, negative, or non-finite `bin_depth_cm` | Reject at config construction (`ValueError`) | Prevent division by zero / invalid geometry |
+| Valid `distance_cm > bin_depth_cm` | **`is_valid=True`, `fill_percent=0.0` (clamped)** | Sensor validity and bin geometry are separate; reading above depth (e.g., slight angle/lid open) is clamped to `0%`, not turned into a sensor fault |
+| Distance below sensor valid min (`< 2.0 cm`) | Rejected upstream by Phase 3 `DistanceValidator` (`OUT_OF_RANGE`, `is_valid=False`) | Already prevented from producing a valid fill % |
+| Different bin depths across multiple bins | Independent per-bin `bin_depths_cm: dict[str, float]` | Supports heterogeneous bin fleets cleanly |
+| Missing / unknown `bin_id` configuration | `is_valid=False`, `bin_depth_cm=None`, `fill_percent=None`, explicit error | Avoid silent fallback to an incorrect depth |
+
+### 9.4 Numerical Precision Policy
+
+- **Internal Precision:** Full IEEE-754 double-precision `float` (no premature rounding).
+- **Display Rounding:** Round only at presentation/reporting boundaries (e.g., `1` decimal place).
+- **Test Tolerance:** Use `assertAlmostEqual(..., places=6)` or `math.isclose(..., rel_tol=1e-9, abs_tol=1e-6)`.

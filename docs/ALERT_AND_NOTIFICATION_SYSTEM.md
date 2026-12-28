@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 5 Classification & Transition Architecture Defined (Phase 5 Task 1) |
+| **Document Status** | Phase 5 Classifier Implemented & Unit-Tested (Phase 5 Task 2) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -25,7 +25,7 @@ The Phase 5 classifier evaluates validated Phase 4 `FillLevelResult` records usi
 - Exact **`100.0%`** → **`FULL`**.
 - Values outside **`[0.0, 100.0]`** or non-finite (`NaN`/`inf`) → rejected as **`UNKNOWN`** (`is_valid=False`).
 
-### Proposed Output Data Model (`BinStatusResult` — Blueprint, Not Implemented Yet)
+### Output Data Model (`BinStatusResult` — Implemented in `backend/alert_classifier.py`)
 
 ```python
 class BinStatus(Enum):

@@ -399,3 +399,18 @@ Every phase will be validated using clearly defined pass/fail checks before movi
   7. Bounded query limit enforcement and truncation flag reporting.
   8. Headless Streamlit `AppTest` verification confirming analytics views never trigger `sample_once()`.
   9. Full regression compatibility with all 140 Phase 2–8 tests.
+
+---
+
+## Phase 9 — Task 2: Analytics Engine & Dashboard Visualizations (2026-12-29)
+
+- **Scope:** Implemented UI-free `dashboard/analytics.py`, bounded `get_by_range()` SQL queries in `storage/repositories.py`, adapter `get_analytics_*()` helpers with `limit + 1` truncation detection, and simulation-derived Altair charts in `dashboard/app.py`.
+- **Commands & Results:**
+  - `.\.venv\Scripts\python.exe -m unittest tests/test_analytics.py -v` → **8/8 OK** (`1.958s`, exit `0`).
+  - `.\.venv\Scripts\python.exe -m unittest discover -s tests -q` → **148/148 OK** (`7.454s`, exit `0`, `0` failures, `0` errors).
+  - Updated `len(at.dataframe)` assertions in `test_dashboard_app.py` and `test_dashboard_integration.py` from `3` to `4` (live overview + per-bin operational summary + historical telemetry + historical notifications).
+  - `.\.venv\Scripts\python.exe -W error -m py_compile ...` → **exit `0`**.
+  - `.\.venv\Scripts\python.exe -m pip check` → **No broken requirements found** (exit `0`).
+  - `git diff --check` → **clean** (exit `0`).
+  - `data/` verified: contains `.gitkeep` only.
+- **Note:** Automated verification used headless Streamlit `AppTest`; live browser chart inspection and auto-refresh cadence (`ISS-006`) remain unverified.

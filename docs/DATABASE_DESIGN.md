@@ -234,9 +234,10 @@ Invalid readings (`UNKNOWN` / outages) are stored with `is_valid = 0` and `NULL`
 - **Failure isolation:** `sqlite3.Error` / `OSError` failures are caught, recorded in `last_error`, and surfaced in the dashboard without crashing simulation or corrupting in-memory `NotificationEngine` state.
 - **Multi-bin isolation:** Every row is keyed by `bin_id`; queries filter independently per bin.
 
-### 6.5 Phase 9 Read-Query Considerations (Planned — No Schema Change)
+### 6.5 Phase 9 Bounded Global Range Queries (Implemented — No Schema Change)
 
-- **Schema version:** Remains `PRAGMA user_version = 1`; **no table or column migrations** are required for Phase 9 analytics.
-- **Existing indexes reused:** `idx_telemetry_bin_time`, `idx_telemetry_time`, `idx_telemetry_status_time`, `idx_notif_bin_time`, and `idx_notif_corr_id` already cover single-bin range queries, global time-window queries, status grouping, and `notification_id` cycle correlation.
-- **Optional repository enhancement (Task 2):** A bounded `get_by_range(start_utc, end_utc, limit=...)` helper may be added to `TelemetryRepository` and `NotificationRepository` so global time-range filtering executes in SQL rather than Python.
+- **Schema version:** Remains `PRAGMA user_version = 1`; **no table or column migrations** were required.
+- **Added repository methods (backward-compatible):**
+  - `TelemetryRepository.get_by_range(bin_ids=None, start_utc=None, end_utc=None, limit=500)` — parameterized SQL `WHERE ... ORDER BY reading_timestamp_utc ASC, id ASC LIMIT ?`, using `idx_telemetry_time` / `idx_telemetry_bin_time`.
+  - `NotificationRepository.get_by_range(bin_ids=None, start_utc=None, end_utc=None, limit=500)` — parameterized SQL `WHERE ... ORDER BY generated_at_utc ASC, rowid ASC LIMIT ?`, using `idx_notif_bin_time` / `idx_notif_corr_id`.
 - **Optional future index:** `idx_notif_time ON notification_events(generated_at_utc DESC)` if global notification range scans grow large.

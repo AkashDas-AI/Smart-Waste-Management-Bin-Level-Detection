@@ -17,8 +17,8 @@
 >
 > Historical charts/analytics (Phase 9), MQTT publishing, and physical hardware remain outside Phase 8.
 >
-> **Phase 9 Planned Read-Only Analytics Extension (Not Implemented):**
-> `telemetry_logs` & `notification_events` → bounded read-only repository queries → `dashboard/analytics.py` (Pandas aggregation & `notification_id` cycle grouping) → Altair charts & operational summary metrics in `dashboard/app.py`. Live `BinSnapshot` data feeds only the live comparison bar chart and is never mixed into historical series.
+> **Phase 9 Read-Only Analytics Extension (Implemented — Task 2):**
+> `telemetry_logs` & `notification_events` → bounded `get_by_range()` repository queries → `dashboard/analytics.py` (Pandas aggregation & `notification_id` cycle grouping) → Altair charts & operational summary metrics in `dashboard/app.py`. Live `BinSnapshot` data feeds only the live comparison bar chart and is never mixed into historical series.
 
 Telemetry moves through the system in a deterministic pipeline from virtual distance sensing (or future physical sensing) to persistent storage, alerting, notification, and visualization:
 

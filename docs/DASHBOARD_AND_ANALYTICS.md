@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 6–8 Implemented; **Phase 9 Visualization Architecture Defined (Planned — Not Implemented)** |
+| **Document Status** | Phase 6–8 Implemented; **Phase 9 Analytics & Altair Visualizations Implemented & Tested (Task 2)** |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -106,9 +106,9 @@ class BinSnapshot:
 
 ---
 
-## 6. Phase 9 Visualization & Analytics Architecture (Planned — Not Implemented)
+## 6. Phase 9 Visualization & Analytics Implementation (`dashboard/analytics.py`, `dashboard/app.py`)
 
-> **Status:** **Architecture & specification only.** No chart code, analytics module, or Phase 9 tests have been implemented yet. Version 1 remains **100% simulation-only** (`source = "virtual_esp32_hcsr04"`). All charts and metrics must be clearly labelled **simulation-derived**.
+> **Status:** **Implemented and tested** (Phase 9 Task 2). Version 1 remains **100% simulation-only** (`source = "virtual_esp32_hcsr04"`). All charts and metrics are labelled **Simulation-Derived**. No new dependencies were added (`altair 6.4.0`, `pandas 3.1.2`, `streamlit 1.69.0`).
 
 ### 6.1 Chart Technology Decision (Zero New Dependencies)
 
@@ -122,9 +122,9 @@ Already installed inside `.venv` (verified via `pip list` in `DEPENDENCIES_AND_C
 
 | Planned Module | Responsibility |
 | :--- | :--- |
-| `dashboard/analytics.py` *(planned — UI-free)* | Pure Python/Pandas transformation functions consuming `TelemetryRecord`, `NotificationEvent`, and `BinSnapshot` sequences. Computes trend frames, status counts, notification lifecycle cycles (grouped by `notification_id`), and operational summaries. Completely unit-testable without Streamlit. |
-| `dashboard/data_adapter.py` *(minor extension planned)* | Expose bounded read-only query helpers forwarding filtered records to `dashboard/analytics.py` without triggering `sample_once()`. |
-| `dashboard/app.py` *(UI section planned)* | Render a dedicated **Visualizations & Analytics (Simulated)** section placing charts cleanly alongside existing live cards and historical tables. |
+| `dashboard/analytics.py` | Pure Python/Pandas transformation functions (`build_live_fill_df`, `build_historical_trend_df`, `compute_status_distribution_df`, `compute_status_totals_df`, `analyze_notification_cycles`, `compute_operational_summary`, `clamp_analytics_limit`). Completely unit-testable without Streamlit. |
+| `dashboard/data_adapter.py` | Added bounded read-only helpers `get_analytics_telemetry()` and `get_analytics_notifications()` returning `(records, truncated)` via `limit + 1` SQL fetches without triggering `sample_once()`. |
+| `dashboard/app.py` | Added `_render_live_fill_chart()` and simulation-derived Altair analytics charts + operational summary metrics/table inside `_render_history_section()`. |
 
 ### 6.3 Planned Visualizations
 

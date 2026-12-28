@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
@@ -13,6 +16,18 @@ _APP_PATH = str(Path(__file__).resolve().parent.parent / "dashboard" / "app.py")
 
 
 class TestDashboardApp(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._env_patch = mock.patch.dict(
+            os.environ,
+            {"SQLITE_DB_PATH": str(Path(self._tmpdir.name) / "test_app.db")},
+        )
+        self._env_patch.start()
+
+    def tearDown(self) -> None:
+        self._env_patch.stop()
+        self._tmpdir.cleanup()
+
     def _load(self) -> AppTest:
         at = AppTest.from_file(_APP_PATH)
         at.run()
@@ -52,7 +67,8 @@ class TestDashboardApp(unittest.TestCase):
         metric_values = [m.value for m in at.metric]
         self.assertIn("N/A", metric_values)
         self.assertTrue(len(at.error) >= 1)
-        self.assertEqual(len(at.dataframe), 1)
+        # Live overview table + historical telemetry table + historical notifications table.
+        self.assertEqual(len(at.dataframe), 3)
 
     def test_ordinary_rerun_keeps_snapshots_and_single_adapter(self) -> None:
         at = self._load()

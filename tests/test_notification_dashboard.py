@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import io
+import os
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
@@ -24,6 +27,18 @@ def _sensor(bin_id: str, device_id: str = "V-ESP32-ND", target_cm: float = 10.0)
 
 
 class TestNotificationDashboard(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._env_patch = mock.patch.dict(
+            os.environ,
+            {"SQLITE_DB_PATH": str(Path(self._tmpdir.name) / "test_notif_dash.db")},
+        )
+        self._env_patch.start()
+
+    def tearDown(self) -> None:
+        self._env_patch.stop()
+        self._tmpdir.cleanup()
+
     def test_initial_load_emits_no_notifications(self) -> None:
         at = AppTest.from_file(_APP_PATH).run()
         self.assertFalse(at.exception)

@@ -5,8 +5,11 @@ from __future__ import annotations
 from dataclasses import FrozenInstanceError
 from datetime import datetime, timezone
 import io
+import os
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
@@ -138,14 +141,16 @@ class TestNotificationsImplementation(unittest.TestCase):
         self.assertEqual(len(buf.getvalue().strip().splitlines()), 1)
 
         # AppTest ordinary reruns must not duplicate notification events.
-        at = AppTest.from_file(_APP_PATH).run()
-        sample_btn = next(b for b in at.button if "Sample / refresh" in b.label)
-        sample_btn.click().run()
-        app_adapter = at.session_state["dashboard_adapter"]
-        before_count = len(app_adapter.notification_history)
-        self.assertEqual(before_count, 1)  # BIN-003 is FULL
-        at.run()
-        self.assertEqual(len(app_adapter.notification_history), before_count)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with mock.patch.dict(os.environ, {"SQLITE_DB_PATH": str(Path(tmpdir) / "test_notif.db")}):
+                at = AppTest.from_file(_APP_PATH).run()
+                sample_btn = next(b for b in at.button if "Sample / refresh" in b.label)
+                sample_btn.click().run()
+                app_adapter = at.session_state["dashboard_adapter"]
+                before_count = len(app_adapter.notification_history)
+                self.assertEqual(before_count, 1)  # BIN-003 is FULL
+                at.run()
+                self.assertEqual(len(app_adapter.notification_history), before_count)
 
     def test_event_model_validation_and_distinct_timestamps(self) -> None:
         from datetime import timedelta

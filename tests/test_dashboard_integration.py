@@ -16,8 +16,11 @@ Pipeline under test:
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
@@ -58,6 +61,18 @@ def _sensor(
 
 
 class TestDashboardEndToEndIntegration(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._env_patch = mock.patch.dict(
+            os.environ,
+            {"SQLITE_DB_PATH": str(Path(self._tmpdir.name) / "test_integration.db")},
+        )
+        self._env_patch.start()
+
+    def tearDown(self) -> None:
+        self._env_patch.stop()
+        self._tmpdir.cleanup()
+
     def test_scenario_a_initial_four_bin_consistency_across_layers(self) -> None:
         adapter = build_default_adapter()
         snaps = adapter.sample_once()
@@ -83,7 +98,8 @@ class TestDashboardEndToEndIntegration(unittest.TestCase):
         self.assertFalse(at.exception)
         app_snaps = at.session_state["latest_snapshots"]
         self.assertEqual([s.status for s in app_snaps], [BinStatus.NORMAL, BinStatus.WARNING, BinStatus.FULL, BinStatus.UNKNOWN])
-        self.assertEqual(len(at.dataframe), 1)
+        # Live overview table + historical telemetry table + historical notifications table.
+        self.assertEqual(len(at.dataframe), 3)
 
     def test_scenario_b_waste_accumulation_and_precision_preservation(self) -> None:
         node = VirtualESP32Node("V-ESP32-INT")

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from dataclasses import FrozenInstanceError
 from datetime import datetime, timezone
+import os
+from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 from backend import (
     BinStatus,
@@ -60,6 +64,18 @@ class TestBinSnapshotContract(unittest.TestCase):
 
 
 class TestPipelineDashboardAdapter(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._env_patch = mock.patch.dict(
+            os.environ,
+            {"SQLITE_DB_PATH": str(Path(self._tmpdir.name) / "test_adapter.db")},
+        )
+        self._env_patch.start()
+
+    def tearDown(self) -> None:
+        self._env_patch.stop()
+        self._tmpdir.cleanup()
+
     def test_default_adapter_initial_state_does_not_sample(self) -> None:
         adapter = build_default_adapter()
         self.assertEqual(adapter.registered_bins, ("BIN-001", "BIN-002", "BIN-003", "BIN-004"))

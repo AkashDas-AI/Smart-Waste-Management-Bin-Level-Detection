@@ -19,9 +19,22 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
+import altair as alt
+import pandas as pd
 import streamlit as st
 
 from backend import BinStatus
+from dashboard.analytics import (
+    DEFAULT_ANALYTICS_LIMIT,
+    STATUS_COLOR_MAP,
+    STATUS_ORDER,
+    analyze_notification_cycles,
+    build_historical_trend_df,
+    build_live_fill_df,
+    compute_operational_summary,
+    compute_status_distribution_df,
+    compute_status_totals_df,
+)
 from dashboard.data_adapter import BinSnapshot, PipelineDashboardAdapter, build_default_adapter
 
 _STATUS_BADGE_MAP: dict[BinStatus, tuple[str, str]] = {
@@ -112,6 +125,8 @@ def _render_monitoring_view(adapter: PipelineDashboardAdapter) -> None:
         with card_cols[idx % len(card_cols)]:
             _render_bin_card(snap)
 
+    _render_live_fill_chart(snapshots)
+
     st.subheader("Simulated waste collection notifications")
     active_events = adapter.active_notifications
     if active_events:
@@ -152,8 +167,68 @@ def _render_monitoring_view(adapter: PipelineDashboardAdapter) -> None:
     _render_history_section(adapter)
 
 
+def _render_live_fill_chart(snapshots: tuple[BinSnapshot, ...]) -> None:
+    st.subheader("Current fill level by bin (Live · Simulation-Derived)")
+    live_df = build_live_fill_df(snapshots)
+    valid_df = live_df[live_df["Is Valid"]].copy()
+    invalid_bins = list(live_df.loc[~live_df["Is Valid"], "Bin ID"])
+
+    if valid_df.empty:
+        st.info(
+            "No valid live fill readings available to plot. Invalid/UNKNOWN bins are never plotted as 0%.",
+            icon=":material/info:",
+            title="No valid live readings",
+        )
+        return
+
+    color_scale = alt.Scale(
+        domain=["NORMAL", "WARNING", "FULL"],
+        range=[STATUS_COLOR_MAP["NORMAL"], STATUS_COLOR_MAP["WARNING"], STATUS_COLOR_MAP["FULL"]],
+    )
+    bars = (
+        alt.Chart(valid_df)
+        .mark_bar()
+        .encode(
+            x=alt.X("Bin ID:N", title="Bin ID"),
+            y=alt.Y("Fill %:Q", scale=alt.Scale(domain=[0, 100]), title="Fill %"),
+            color=alt.Color("Status:N", scale=color_scale, title="Status"),
+            tooltip=["Bin ID", "Status", "Label", "Timestamp (UTC)"],
+        )
+    )
+    rules_df = pd.DataFrame(
+        [
+            {"Threshold": 50.0, "Rule": "WARNING (50%)"},
+            {"Threshold": 80.0, "Rule": "FULL (80%)"},
+        ]
+    )
+    rules = (
+        alt.Chart(rules_df)
+        .mark_rule(strokeDash=[5, 4], strokeWidth=1.5)
+        .encode(
+            y="Threshold:Q",
+            color=alt.Color(
+                "Rule:N",
+                scale=alt.Scale(
+                    domain=["WARNING (50%)", "FULL (80%)"],
+                    range=[STATUS_COLOR_MAP["WARNING"], STATUS_COLOR_MAP["FULL"]],
+                ),
+                title="Threshold",
+            ),
+        )
+    )
+    st.altair_chart(
+        (bars + rules).properties(height=280),
+        width="stretch",
+        alt="Live bar chart comparing current simulated fill percentages by bin with 50% and 80% threshold lines",
+    )
+    if invalid_bins:
+        st.caption(
+            f"Excluded from numeric bars (N/A — UNKNOWN, never plotted as 0%): `{', '.join(invalid_bins)}`."
+        )
+
+
 def _render_history_section(adapter: PipelineDashboardAdapter) -> None:
-    st.subheader("Historical records (SQLite — read-only)")
+    st.subheader("Historical analytics & records (SQLite — read-only · Simulation-Derived)")
     if adapter.database_path is None:
         st.caption("SQLite persistence is disabled for this session.")
         return
@@ -166,7 +241,10 @@ def _render_history_section(adapter: PipelineDashboardAdapter) -> None:
         )
         return
 
-    st.caption(f"Database: `{adapter.database_path}` · Viewing history never triggers new sensor sampling.")
+    st.caption(
+        f"Database: `{adapter.database_path}` · All charts and metrics are simulation-derived. "
+        "Viewing history or changing filters never triggers new sensor sampling."
+    )
     filter_cols = st.columns(2)
     with filter_cols[0]:
         bin_options = ["All bins", *adapter.registered_bins]
@@ -179,6 +257,7 @@ def _render_history_section(adapter: PipelineDashboardAdapter) -> None:
         )
 
     bin_filter = None if selected_bin == "All bins" else selected_bin
+    bin_ids_filter = None if bin_filter is None else [bin_filter]
     now_utc = datetime.now(timezone.utc)
     start_map = {
         "All time": None,
@@ -204,6 +283,138 @@ def _render_history_section(adapter: PipelineDashboardAdapter) -> None:
             title="Database is empty",
         )
         return
+
+    analytics_tel, tel_truncated = adapter.get_analytics_telemetry(
+        bin_ids=bin_ids_filter,
+        start_utc=start_utc,
+        limit=DEFAULT_ANALYTICS_LIMIT,
+    )
+    analytics_notifs, notif_truncated = adapter.get_analytics_notifications(
+        bin_ids=bin_ids_filter,
+        start_utc=start_utc,
+        limit=DEFAULT_ANALYTICS_LIMIT,
+    )
+    if tel_truncated or notif_truncated:
+        st.caption(
+            f"Showing first {DEFAULT_ANALYTICS_LIMIT} chronological records in the selected window (query limit reached)."
+        )
+
+    op_summary, op_df = compute_operational_summary(analytics_tel, analytics_notifs)
+    cycle_summary, cycle_df = analyze_notification_cycles(analytics_notifs)
+
+    st.markdown("**Simulation-derived operational summary**")
+    op_cols = st.columns(6)
+    op_cols[0].metric(
+        "Avg fill (valid)",
+        f"{op_summary.avg_fill_percent:.1f}%" if op_summary.avg_fill_percent is not None else "N/A",
+    )
+    op_cols[1].metric(
+        "Max fill (valid)",
+        f"{op_summary.max_fill_percent:.1f}%" if op_summary.max_fill_percent is not None else "N/A",
+    )
+    op_cols[2].metric("FULL readings", op_summary.full_readings)
+    op_cols[3].metric("WARNING readings", op_summary.warning_readings)
+    op_cols[4].metric("Simulated cycles", cycle_summary.total_cycles)
+    op_cols[5].metric("Unresolved cycles", cycle_summary.unresolved_cycles)
+
+    trend_df = build_historical_trend_df(analytics_tel)
+    st.markdown("**Historical fill-level trend (UTC · gaps = invalid/missing, never 0%)**")
+    if not trend_df.empty and trend_df["Fill %"].notna().any():
+        trend_chart = (
+            alt.Chart(trend_df)
+            .mark_line(point=True)
+            .encode(
+                x=alt.X("Reading Time (UTC):T", title="Reading Time (UTC)"),
+                y=alt.Y("Fill %:Q", scale=alt.Scale(domain=[0, 100]), title="Fill %"),
+                color=alt.Color("Bin ID:N", title="Bin ID"),
+                tooltip=["Bin ID", "Status", "Fill %", "Reading Time Label"],
+            )
+            .properties(height=280)
+        )
+        st.altair_chart(
+            trend_chart,
+            width="stretch",
+            alt="Historical fill-level line chart in UTC with gaps for invalid or missing readings",
+        )
+    else:
+        st.caption("No valid historical fill percentages in the selected time range.")
+
+    chart_cols = st.columns(2)
+    with chart_cols[0]:
+        st.markdown("**Status distribution (reading counts)**")
+        dist_df = compute_status_distribution_df(analytics_tel)
+        if not dist_df.empty:
+            status_scale = alt.Scale(
+                domain=list(STATUS_ORDER),
+                range=[STATUS_COLOR_MAP[s] for s in STATUS_ORDER],
+            )
+            dist_chart = (
+                alt.Chart(dist_df)
+                .mark_bar()
+                .encode(
+                    x=alt.X("Bin ID:N", title="Bin ID"),
+                    y=alt.Y("Reading Count:Q", title="Reading Count"),
+                    color=alt.Color("Status:N", scale=status_scale, title="Status"),
+                    tooltip=["Bin ID", "Status", "Reading Count", "Bin Sample Count"],
+                )
+                .properties(height=240)
+            )
+            st.altair_chart(
+                dist_chart,
+                width="stretch",
+                alt="Stacked bar chart showing historical reading counts by status per bin",
+            )
+            totals_df = compute_status_totals_df(analytics_tel)
+            if not totals_df.empty:
+                summary_text = " · ".join(
+                    f"{row['Status']}: {int(row['Reading Count'])}" for _, row in totals_df.iterrows()
+                )
+                st.caption(f"Total reading counts — {summary_text}")
+        else:
+            st.caption("No telemetry readings available for status distribution.")
+
+    with chart_cols[1]:
+        st.markdown("**Simulated collection notification cycles**")
+        if not cycle_df.empty:
+            cycle_long = cycle_df.melt(
+                id_vars=["Bin ID"],
+                value_vars=["Resolved Cycles", "Unresolved Cycles"],
+                var_name="Cycle State",
+                value_name="Cycle Count",
+            )
+            cycle_chart = (
+                alt.Chart(cycle_long)
+                .mark_bar()
+                .encode(
+                    x=alt.X("Bin ID:N", title="Bin ID"),
+                    y=alt.Y("Cycle Count:Q", title="Cycle Count"),
+                    color=alt.Color("Cycle State:N", title="Cycle State"),
+                    tooltip=["Bin ID", "Cycle State", "Cycle Count"],
+                )
+                .properties(height=240)
+            )
+            st.altair_chart(
+                cycle_chart,
+                width="stretch",
+                alt="Bar chart showing simulated notification cycles per bin grouped by notification ID",
+            )
+            if cycle_summary.duplicate_events_ignored or cycle_summary.malformed_events:
+                st.caption(
+                    f"Duplicates ignored: {cycle_summary.duplicate_events_ignored} · "
+                    f"Malformed events: {cycle_summary.malformed_events}"
+                )
+            st.caption("Cycles reflect simulated notification pairs (not confirmed physical pickups).")
+        else:
+            st.caption("No simulated collection notification cycles in the selected time range.")
+
+    if not op_df.empty:
+        st.markdown("**Per-bin operational summary (simulation-derived)**")
+        st.dataframe(
+            op_df,
+            hide_index=True,
+            width="stretch",
+            alt="Per-bin operational summary showing sample counts, valid fill averages, maxima, and notification cycles",
+        )
 
     tel_records = adapter.get_historical_telemetry(bin_id=bin_filter, start_utc=start_utc, limit=100)
     st.markdown("**Historical telemetry**")

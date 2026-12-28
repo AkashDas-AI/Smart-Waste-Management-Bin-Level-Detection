@@ -58,13 +58,15 @@ The project is structured across **10 development phases**. None of these phases
 
 ---
 
-## Git Version-Control Policy
+## Git Version-Control Policy (Strict Local-Only, Phases 1–9)
 
-- **Branch:** `main` (initialized locally; no remote configured yet).
-- **Commit Format:** `type(scope): descriptive explanation of the change` (lowercase prefix and scope, action-oriented technical description, no vague messages, no artificial commits).
+- **Branch:** `main` (local repository initialized via VS Code).
+- **Remote & Push Policy (Phases 1–9):** Strictly **local only**. Do **not** create a GitHub repository, configure a remote URL, or execute `git push` until **Phase 10 — GitHub Upload** is explicitly authorized. Absence of a remote is intentional and expected.
+- **Commit Format:** `type(scope): descriptive explanation of the change` (lowercase prefix and scope, action-oriented technical description, no vague messages, no artificial/empty commits).
 - **Allowed Scopes:** `environment`, `sensor`, `calculation`, `alerts`, `mqtt`, `backend`, `dashboard`, `notifications`, `database`, `visualization`, `testing`, `roadmap`, `architecture`, `git`.
-- **Cleanliness Rule:** After every task, inspect `git status` and `git diff`, stage intended changes, commit logically separated units, push when remote is configured and authenticated, and confirm `nothing to commit, working tree clean`.
+- **Cleanliness Rule:** After every task, inspect `git status` and `git diff`, check for temporary/sensitive files, stage intended changes, create logical local commits, verify commit history, and confirm `nothing to commit, working tree clean`.
 - **History Rule:** Never amend, overwrite, delete, force-push, or rewrite existing Git history.
+- **Phase 10 Publication:** Create the public GitHub repository, configure the remote, and push the preserved local commit history only upon explicit authorization in Phase 10.
 
 ---
 

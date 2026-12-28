@@ -69,7 +69,8 @@ When each phase is implemented, record the actual file path, key classes/functio
 
 ## 5. Git Version-Control Tracking
 
-- **Repository Branch:** `main`
-- **Remote Status:** Not configured yet (local commits preserved; GitHub upload scheduled in Phase 10 or once remote is added).
+- **Repository Branch:** `main` (strictly local during Phases 1–9)
+- **Remote Status:** Not configured (intentional — GitHub repository creation and upload strictly reserved for **Phase 10 — GitHub Upload**)
+- **Push Status:** Not applicable until Phase 10
 - **Commit Convention:** `type(scope): descriptive explanation`
 - **Documentation Status:** All 14 technical documentation files tracked under `docs/`.

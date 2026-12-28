@@ -109,6 +109,33 @@ def _render_monitoring_view(adapter: PipelineDashboardAdapter) -> None:
         with card_cols[idx % len(card_cols)]:
             _render_bin_card(snap)
 
+    st.subheader("Simulated waste collection notifications")
+    active_events = adapter.active_notifications
+    if active_events:
+        for ev in active_events:
+            pct_text = f"{ev.fill_percent:.1f}%" if ev.fill_percent is not None else "N/A"
+            ts_text = ev.generated_at_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
+            st.error(
+                f"Bin `{ev.bin_id}` · Fill: **{pct_text}** · Type: `{ev.notification_type.value}` · "
+                f"Generated: `{ts_text}` · Correlation ID: `{ev.notification_id[:8]}`",
+                icon=":material/notifications_active:",
+                title=f"[SIMULATED] Collection required — {ev.bin_id}",
+            )
+    else:
+        st.caption("No active simulated collection notifications.")
+
+    resolved_events = adapter.resolved_notifications
+    if resolved_events:
+        with st.expander(f"Recently resolved notifications ({len(resolved_events)})", expanded=False):
+            for ev in resolved_events:
+                pct_text = f"{ev.fill_percent:.1f}%" if ev.fill_percent is not None else "N/A"
+                ts_text = ev.generated_at_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
+                st.caption(
+                    f"[SIMULATED] `{ev.notification_type.value}` · Bin `{ev.bin_id}` · "
+                    f"Fill: **{pct_text}** · Resolved: `{ts_text}` · "
+                    f"Correlation ID: `{ev.notification_id[:8]}`"
+                )
+
     st.subheader("Multi-bin overview table")
     df = adapter.to_dataframe(snapshots)
     st.dataframe(

@@ -24,6 +24,11 @@ from backend import (
     MeasurementRunner,
     MedianDistanceFilter,
 )
+from notifications import (
+    ConsoleNotificationChannel,
+    NotificationEngine,
+    NotificationEvent,
+)
 from simulator import SensorStatus, VirtualESP32Node, VirtualHCSR04Sensor, VirtualSensorConfig
 
 
@@ -55,12 +60,20 @@ class PipelineDashboardAdapter:
         classifier: BinStatusClassifier | None = None,
         validator: DistanceValidator | None = None,
         distance_filter: MedianDistanceFilter | None = None,
+        notification_engine: NotificationEngine | None = None,
+        console_channel: ConsoleNotificationChannel | None = None,
     ) -> None:
         self._node = node
         self._validator = validator if validator is not None else DistanceValidator()
         self._filter = distance_filter if distance_filter is not None else MedianDistanceFilter()
         self._calculator = calculator
         self._classifier = classifier if classifier is not None else BinStatusClassifier()
+        self._notification_engine = (
+            notification_engine if notification_engine is not None else NotificationEngine()
+        )
+        self._console_channel = (
+            console_channel if console_channel is not None else ConsoleNotificationChannel()
+        )
         self._runner = MeasurementRunner(
             node=self._node,
             validator=self._validator,
@@ -72,6 +85,26 @@ class PipelineDashboardAdapter:
     def latest_snapshots(self) -> tuple[BinSnapshot, ...]:
         """Return the last sampled snapshots without triggering a new cycle."""
         return self._latest_snapshots
+
+    @property
+    def active_notifications(self) -> tuple[NotificationEvent, ...]:
+        """Return active COLLECTION_REQUIRED events (no side effects)."""
+        return self._notification_engine.active_notifications
+
+    @property
+    def resolved_notifications(self) -> tuple[NotificationEvent, ...]:
+        """Return emitted COLLECTION_RESOLVED events (no side effects)."""
+        return self._notification_engine.resolved_events
+
+    @property
+    def notification_history(self) -> tuple[NotificationEvent, ...]:
+        """Return all emitted NotificationEvent objects (no side effects)."""
+        return self._notification_engine.event_history
+
+    @property
+    def console_channel(self) -> ConsoleNotificationChannel:
+        """Return the console notification channel instance."""
+        return self._console_channel
 
     @property
     def registered_bins(self) -> tuple[str, ...]:
@@ -87,6 +120,11 @@ class PipelineDashboardAdapter:
             try:
                 fill_result = self._calculator.calculate(measured)
                 status_result = self._classifier.classify(fill_result)
+
+                # Feed each status_result through the shared NotificationEngine once per cycle.
+                event = self._notification_engine.process(status_result, source=measured.source)
+                if event is not None:
+                    self._console_channel.send(event)
 
                 is_valid = bool(measured.is_valid and fill_result.is_valid and status_result.is_valid)
                 error_msg = (

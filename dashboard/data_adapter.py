@@ -379,6 +379,50 @@ class PipelineDashboardAdapter:
             summary[rec.status.value.lower()] += 1
         return summary
 
+    def get_analytics_telemetry(
+        self,
+        bin_ids: Sequence[str] | None = None,
+        start_utc: datetime | None = None,
+        end_utc: datetime | None = None,
+        limit: int = 500,
+    ) -> tuple[list[TelemetryRecord], bool]:
+        """Fetch bounded historical telemetry chronologically (returns records, truncated)."""
+        if self._telemetry_repo is None:
+            return [], False
+        bounded = max(1, min(int(limit), 2000))
+        rows = self._telemetry_repo.get_by_range(
+            bin_ids=list(bin_ids) if bin_ids is not None else None,
+            start_utc=start_utc,
+            end_utc=end_utc,
+            limit=bounded + 1,
+        )
+        if self._telemetry_repo.last_error is not None:
+            self._last_storage_error = self._telemetry_repo.last_error
+        truncated = len(rows) > bounded
+        return rows[:bounded], truncated
+
+    def get_analytics_notifications(
+        self,
+        bin_ids: Sequence[str] | None = None,
+        start_utc: datetime | None = None,
+        end_utc: datetime | None = None,
+        limit: int = 500,
+    ) -> tuple[list[NotificationEvent], bool]:
+        """Fetch bounded historical notifications chronologically (returns events, truncated)."""
+        if self._notification_repo is None:
+            return [], False
+        bounded = max(1, min(int(limit), 2000))
+        rows = self._notification_repo.get_by_range(
+            bin_ids=list(bin_ids) if bin_ids is not None else None,
+            start_utc=start_utc,
+            end_utc=end_utc,
+            limit=bounded + 1,
+        )
+        if self._notification_repo.last_error is not None:
+            self._last_storage_error = self._notification_repo.last_error
+        truncated = len(rows) > bounded
+        return rows[:bounded], truncated
+
     @staticmethod
     def historical_telemetry_dataframe(records: Sequence[TelemetryRecord]) -> pd.DataFrame:
         columns = [

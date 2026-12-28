@@ -192,6 +192,57 @@ class TelemetryRepository:
             self._last_error = f"Telemetry range query failed ({type(exc).__name__}): {exc}"
             return []
 
+    def get_by_range(
+        self,
+        bin_ids: list[str] | tuple[str, ...] | None = None,
+        start_utc: datetime | None = None,
+        end_utc: datetime | None = None,
+        limit: int = 500,
+    ) -> list[TelemetryRecord]:
+        """Return telemetry within [start_utc, end_utc] ordered oldest-first.
+
+        Supports optional multi-bin filtering with parameterized SQL and LIMIT
+        pushed into SQLite. Preserves existing get_by_bin_and_range() API.
+        """
+        if limit < 0:
+            raise ValueError("limit must be non-negative.")
+        if bin_ids is not None and len(bin_ids) == 0:
+            return []
+        try:
+            clauses: list[str] = []
+            params: list[object] = []
+            if bin_ids is not None:
+                placeholders = ", ".join("?" for _ in bin_ids)
+                clauses.append(f"bin_id IN ({placeholders})")
+                params.extend(bin_ids)
+            if start_utc is not None:
+                clauses.append("reading_timestamp_utc >= ?")
+                params.append(format_utc_timestamp(start_utc))
+            if end_utc is not None:
+                clauses.append("reading_timestamp_utc <= ?")
+                params.append(format_utc_timestamp(end_utc))
+            where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+            params.append(limit)
+
+            conn = self._db.connect()
+            try:
+                rows = conn.execute(
+                    f"""
+                    SELECT * FROM telemetry_logs
+                    {where_sql}
+                    ORDER BY reading_timestamp_utc ASC, id ASC
+                    LIMIT ?
+                    """,
+                    tuple(params),
+                ).fetchall()
+            finally:
+                conn.close()
+            self._last_error = None
+            return [self._row_to_record(r) for r in rows]
+        except Exception as exc:
+            self._last_error = f"Telemetry global range query failed ({type(exc).__name__}): {exc}"
+            return []
+
     def count(self, bin_id: str | None = None) -> int:
         """Return total stored telemetry rows (optionally filtered by bin_id)."""
         try:
@@ -361,6 +412,53 @@ class NotificationRepository:
             return [self._row_to_event(r) for r in rows]
         except Exception as exc:
             self._last_error = f"Notification range query failed ({type(exc).__name__}): {exc}"
+            return []
+
+    def get_by_range(
+        self,
+        bin_ids: list[str] | tuple[str, ...] | None = None,
+        start_utc: datetime | None = None,
+        end_utc: datetime | None = None,
+        limit: int = 500,
+    ) -> list[NotificationEvent]:
+        """Return notification events within [start_utc, end_utc] ordered oldest-first."""
+        if limit < 0:
+            raise ValueError("limit must be non-negative.")
+        if bin_ids is not None and len(bin_ids) == 0:
+            return []
+        try:
+            clauses: list[str] = []
+            params: list[object] = []
+            if bin_ids is not None:
+                placeholders = ", ".join("?" for _ in bin_ids)
+                clauses.append(f"bin_id IN ({placeholders})")
+                params.extend(bin_ids)
+            if start_utc is not None:
+                clauses.append("generated_at_utc >= ?")
+                params.append(format_utc_timestamp(start_utc))
+            if end_utc is not None:
+                clauses.append("generated_at_utc <= ?")
+                params.append(format_utc_timestamp(end_utc))
+            where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+            params.append(limit)
+
+            conn = self._db.connect()
+            try:
+                rows = conn.execute(
+                    f"""
+                    SELECT * FROM notification_events
+                    {where_sql}
+                    ORDER BY generated_at_utc ASC, rowid ASC
+                    LIMIT ?
+                    """,
+                    tuple(params),
+                ).fetchall()
+            finally:
+                conn.close()
+            self._last_error = None
+            return [self._row_to_event(r) for r in rows]
+        except Exception as exc:
+            self._last_error = f"Notification global range query failed ({type(exc).__name__}): {exc}"
             return []
 
     def count(self, bin_id: str | None = None) -> int:

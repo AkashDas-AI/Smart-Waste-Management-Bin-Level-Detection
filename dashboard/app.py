@@ -9,6 +9,7 @@ Run from the project root:
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
 import sys
@@ -101,6 +102,8 @@ def _render_monitoring_view(adapter: PipelineDashboardAdapter) -> None:
             icon=":material/info:",
             title="Awaiting first sample",
         )
+        st.divider()
+        _render_history_section(adapter)
         return
 
     st.subheader("Bin status cards")
@@ -143,6 +146,81 @@ def _render_monitoring_view(adapter: PipelineDashboardAdapter) -> None:
         hide_index=True,
         width="stretch",
         alt="Multi-bin overview table showing simulated bin status, fill percentage, filtered distance, and UTC timestamp",
+    )
+
+    st.divider()
+    _render_history_section(adapter)
+
+
+def _render_history_section(adapter: PipelineDashboardAdapter) -> None:
+    st.subheader("Historical records (SQLite — read-only)")
+    if adapter.database_path is None:
+        st.caption("SQLite persistence is disabled for this session.")
+        return
+
+    if not adapter.storage_available:
+        st.error(
+            adapter.last_storage_error or "SQLite database is unavailable.",
+            icon=":material/database:",
+            title="Storage unavailable",
+        )
+        return
+
+    st.caption(f"Database: `{adapter.database_path}` · Viewing history never triggers new sensor sampling.")
+    filter_cols = st.columns(2)
+    with filter_cols[0]:
+        bin_options = ["All bins", *adapter.registered_bins]
+        selected_bin = st.selectbox("Filter historical bin", options=bin_options, index=0)
+    with filter_cols[1]:
+        range_label = st.selectbox(
+            "Historical time range",
+            options=["All time", "Last 1 hour", "Last 24 hours", "Last 7 days"],
+            index=0,
+        )
+
+    bin_filter = None if selected_bin == "All bins" else selected_bin
+    now_utc = datetime.now(timezone.utc)
+    start_map = {
+        "All time": None,
+        "Last 1 hour": now_utc - timedelta(hours=1),
+        "Last 24 hours": now_utc - timedelta(hours=24),
+        "Last 7 days": now_utc - timedelta(days=7),
+    }
+    start_utc = start_map[range_label]
+
+    summary = adapter.get_storage_summary(bin_id=bin_filter)
+    sum_cols = st.columns(5)
+    sum_cols[0].metric("Logged readings", summary["telemetry_count"])
+    sum_cols[1].metric("Logged notifications", summary["notification_count"])
+    sum_cols[2].metric("Hist. NORMAL", summary["normal"])
+    sum_cols[3].metric("Hist. WARNING", summary["warning"])
+    sum_cols[4].metric("Hist. FULL", summary["full"])
+
+    if summary["telemetry_count"] == 0 and summary["notification_count"] == 0:
+        st.info(
+            "No persisted records found in the SQLite database yet. "
+            "Run **Sample / refresh** to log simulated readings and notifications.",
+            icon=":material/info:",
+            title="Database is empty",
+        )
+        return
+
+    tel_records = adapter.get_historical_telemetry(bin_id=bin_filter, start_utc=start_utc, limit=100)
+    st.markdown("**Historical telemetry**")
+    st.dataframe(
+        adapter.historical_telemetry_dataframe(tel_records),
+        hide_index=True,
+        width="stretch",
+        alt="Historical telemetry table loaded read-only from SQLite",
+    )
+
+    notif_records = adapter.get_historical_notifications(bin_id=bin_filter, limit=100)
+    st.markdown("**Historical notification events**")
+    st.dataframe(
+        adapter.historical_notifications_dataframe(notif_records),
+        hide_index=True,
+        width="stretch",
+        alt="Historical collection notification events loaded read-only from SQLite",
     )
 
 

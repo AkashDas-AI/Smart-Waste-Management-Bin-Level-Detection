@@ -1,0 +1,48 @@
+# Testing Reports
+
+| Field | Details |
+| :--- | :--- |
+| **Project** | Smart Waste Management & Bin Level Detection System |
+| **Author** | Akash Das |
+| **Overall Test Status** | Pending Execution (No code implemented yet) |
+| **Last Updated** | 2026-12-29 |
+
+---
+
+## 1. Test Strategy Overview
+
+Every phase will be validated using clearly defined pass/fail checks before moving to the next phase. This document tracks both planned verification criteria and actual test execution results.
+
+| Test Category | Scope | Target Phase | Status |
+| :--- | :--- | :--- | :--- |
+| **Hardware & Wiring Checks** | Continuity, 5V power, 3.3V divider output on `ECHO`, ESP32 boot | Phase 2 | Not Started |
+| **Sensor Accuracy & Calibration** | Distance error vs. ruler, blind-zone handling, fill % clamping | Phase 2–3 | Not Started |
+| **MQTT Broker & Messaging** | Broker connectivity, pub/sub delivery, JSON schema, LWT offline event | Phase 4–5 | Not Started |
+| **Backend Ingestion & Validation** | Valid/invalid JSON handling, range checking, reconnect recovery | Phase 6 | Not Started |
+| **SQLite Persistence** | Table creation, foreign keys, concurrent read/write, query speed | Phase 7 | Not Started |
+| **Alert & Notification Logic** | `NORMAL`/`WARNING`/`FULL` transitions, hysteresis, cooldown, resolution | Phase 8 | Not Started |
+| **Dashboard & Analytics** | Live updates, chart rendering, filters, KPI accuracy | Phase 9 | Not Started |
+| **End-to-End Integration** | Full pipeline from sensor/simulator → MQTT → DB → alert → dashboard | Phase 10 | Not Started |
+
+---
+
+## 2. Planned Phase Validation Checklist
+
+| Test ID | Description | Expected Result | Actual Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `T-HW-01` | Measure voltage divider output at ESP32 `ECHO` pin during 5V high | ~3.3V (±0.2V), never > 3.6V | — | Pending |
+| `T-SN-01` | Distance reading at 20 cm, 50 cm, 80 cm reference targets | Error within acceptable tolerance (e.g., ±2 cm) | — | Pending |
+| `T-SN-02` | Fill percentage formula at empty, half, full, and overfill distances | `0%`, `50%`, `100%`, and clamped `100%` | — | Pending |
+| `T-MQ-01` | Publish telemetry JSON from Python simulator to broker | Message received on `waste/bins/+/telemetry` | — | Pending |
+| `T-MQ-02` | Disconnect publisher unexpectedly | Broker publishes LWT `online: false` retained status | — | Pending |
+| `T-BE-01` | Send malformed JSON payload | Logged and discarded without crashing subscriber | — | Pending |
+| `T-DB-01` | Insert telemetry and query latest + time-range history | Rows persisted with accurate timestamps and order | — | Pending |
+| `T-AL-01` | Cross `70%` and `90%` thresholds upward, then drop below hysteresis | Transitions `NORMAL → WARNING → FULL → NORMAL` correctly | — | Pending |
+| `T-AL-02` | Repeat `FULL` readings inside cooldown window | Duplicate notification suppressed | — | Pending |
+| `T-UI-01` | Dashboard reflects live reading changes | KPI cards, gauges, alerts, and chart update accurately | — | Pending |
+
+---
+
+## 3. Execution Report Log
+
+*No test runs have been executed yet. Each future phase will append a dated report section here containing the exact command/procedure used, pass/fail counts, observed outputs, and validation notes.*

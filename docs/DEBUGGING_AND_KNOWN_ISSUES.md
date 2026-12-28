@@ -1,0 +1,54 @@
+# Debugging and Known Issues
+
+| Field | Details |
+| :--- | :--- |
+| **Project** | Smart Waste Management & Bin Level Detection System |
+| **Author** | Akash Das |
+| **Active Issues** | 0 (Pre-Execution — no runtime code yet) |
+| **Last Updated** | 2026-12-29 |
+
+---
+
+## 1. Active Issues Tracker
+
+| Issue ID | Severity | Component | Description | Root Cause | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| *None* | — | — | No application code executed yet. | — | — |
+
+---
+
+## 2. Resolved Issues Archive
+
+| Issue ID | Component | Summary | Resolution | Resolved Date |
+| :--- | :--- | :--- | :--- | :--- |
+| *None* | — | — | — | — |
+
+---
+
+## 3. Pre-Emptive Troubleshooting Guide
+
+Common IoT failure modes anticipated for this architecture, kept ready for Phases 2–10:
+
+### 3.1 HC-SR04 / ESP32 Hardware Issues
+- **Constant `0 cm` or timeout reading:** Check `VCC` is powered at `5V` (not `3.3V`), verify common `GND`, confirm `TRIG`/`ECHO` pins match firmware definitions, and ensure the voltage divider is wired properly (`R1` from `ECHO` to node, `R2` from node to `GND`).
+- **Erratic or jumping distance spikes:** Irregular garbage surfaces absorb or scatter sound. Apply a median filter (5 samples), avoid mounting close to bin walls, and ignore readings `< 2 cm` or `> 400 cm`.
+- **ESP32 pin damage risk:** Never connect the HC-SR04 `ECHO` pin (5V) directly to an ESP32 GPIO without the `1 kΩ / 2 kΩ` voltage divider.
+
+### 3.2 MQTT Communication Issues
+- **ESP32 cannot connect to broker on `localhost`:** `localhost` on the ESP32 refers to itself, not the PC. Always configure the ESP32 with the broker host machine's LAN IP address and ensure Windows Firewall allows TCP port `1883`.
+- **Messages published but not saved:** Verify topic names match `waste/bins/+/telemetry`, inspect live payloads with a CLI subscriber, and check backend logs for JSON validation errors.
+- **Frequent disconnects:** Check 2.4 GHz Wi-Fi signal strength (ESP32 does not support 5 GHz Wi-Fi) and verify keep-alive settings and client ID uniqueness (duplicate MQTT `client_id` values kick each other off the broker).
+
+### 3.3 SQLite & Backend Issues
+- **`database is locked` errors:** Enable SQLite WAL mode (`PRAGMA journal_mode = WAL;`), use short transactions, and set a busy timeout when subscriber and dashboard share the same database file.
+- **Timestamp mismatches:** Always store timestamps in **UTC ISO-8601** format and convert to local timezone only when displaying on the dashboard.
+
+### 3.4 Alerting & Notification Issues
+- **Alert spam around 70% or 90%:** Confirm hysteresis buffer (e.g., `5%`) and notification cooldown are active.
+- **Missing collection reset:** Verify `fill_after_pct` threshold and alert resolution logic trigger when a bin drops sharply back to `NORMAL`.
+
+---
+
+## 4. Debugging Notes Log
+
+*New debugging sessions, stack traces, hardware findings, and fixes will be recorded chronologically in this section during development.*

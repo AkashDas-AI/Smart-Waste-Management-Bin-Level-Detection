@@ -61,6 +61,7 @@ The project is structured across **10 development phases**. None of these phases
 ## Git Version-Control Policy (Strict Local-Only, Phases 1–9)
 
 - **Branch:** `main` (local repository initialized via VS Code).
+- **Author Identity:** Local repo `user.name` configured as `Akash Das` (never commit as `Risdane` in this repository).
 - **Remote & Push Policy (Phases 1–9):** Strictly **local only**. Do **not** create a GitHub repository, configure a remote URL, or execute `git push` until **Phase 10 — GitHub Upload** is explicitly authorized. Absence of a remote is intentional and expected.
 - **Commit Format:** `type(scope): descriptive explanation of the change` (lowercase prefix and scope, action-oriented technical description, no vague messages, no artificial/empty commits).
 - **Allowed Scopes:** `environment`, `sensor`, `calculation`, `alerts`, `mqtt`, `backend`, `dashboard`, `notifications`, `database`, `visualization`, `testing`, `roadmap`, `architecture`, `git`.

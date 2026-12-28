@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 5 Implemented (`90/90`) · **Phase 7 Notifications Planned (Task 1)** |
+| **Document Status** | Phase 5 & Phase 7 Implemented (`115/115 OK`; Task 3 independent testing pending) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -84,11 +84,11 @@ stateDiagram-v2
 
 ---
 
-## 4. Phase 7 Waste Collection Notification Architecture (Planned — Not Implemented Yet)
+## 4. Phase 7 Waste Collection Notification Subsystem (Implemented in `notifications/`)
 
-> **Status:** **Planned / Architecture Only** — no notification code has been written yet. Both **console** and **Streamlit dashboard** channels consume the exact same `NotificationEvent` emitted by one shared `NotificationEngine`.
+> **Status:** **Implemented** — Both **console** and **Streamlit dashboard** channels consume the exact same immutable `NotificationEvent` emitted by one shared `NotificationEngine`. Events are **never mutated** after creation; `COLLECTION_RESOLVED` references the original `notification_id`.
 
-### 4.1 Planned Module Layout (`notifications/`)
+### 4.1 Implemented Module Layout (`notifications/`)
 
 - `notifications/__init__.py` — Public exports.
 - `notifications/models.py` — `NotificationType` (`COLLECTION_REQUIRED`, `COLLECTION_RESOLVED`) and immutable `NotificationEvent`.

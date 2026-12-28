@@ -4,16 +4,16 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 7 Notification Flow Defined — Planned (Phase 7 Task 1) |
+| **Document Status** | Phase 7 Notification Flow Implemented (Phase 7 Task 2 — Simulation-Only) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
 ## 1. End-to-End Data Flow Summary
 
-> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The pipeline through **Phase 7 (planned)** is:
+> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The active implemented pipeline through **Phase 7** is:
 >
-> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** → **Phase 5 `BinStatusClassifier`** → **`BinStatusResult`** → **Phase 7 `NotificationEngine` (planned)** → **`NotificationEvent`** → **{Console Channel + Dashboard Channel (shared event, planned)}**.
+> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** → **Phase 5 `BinStatusClassifier`** → **`BinStatusResult`** → **Phase 7 `NotificationEngine`** → **`NotificationEvent`** → **{Console Channel + Dashboard Channel (shared immutable event)}**.
 >
 > SQLite persistence (Phase 8), historical visualization/analytics (Phase 9), MQTT publishing, email/SMS/WhatsApp, and physical hardware remain strictly outside Phase 7.
 

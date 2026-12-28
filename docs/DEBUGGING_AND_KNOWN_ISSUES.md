@@ -14,6 +14,8 @@
 | Issue ID | Severity | Component | Description | Root Cause | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ISS-001` | Low | Repository Metadata | `LICENSE` file not created yet | Pending license choice by author **Akash Das** | Open (Pending Decision) |
+| `ISS-002` | Low | Broker Runtime (Docker) | Docker and Docker Compose are not installed on this machine; container startup (`docker compose up`) could not be executed | Docker Desktop not present | Open (Optional — native Mosquitto `2.1.2` verified on `127.0.0.1:1883`) |
+| `ISS-003` | Low | Broker Visibility (Sandbox) | `Get-Service mosquitto` and `netstat -ano` returned empty inside sandbox while port `1883` is actively served on loopback | Sandbox session isolation | Informational |
 
 ---
 
@@ -22,6 +24,7 @@
 | Issue ID | Component | Summary | Resolution | Resolved Date |
 | :--- | :--- | :--- | :--- | :--- |
 | `RES-001` | Environment Setup | `pip install` failed inside default sandbox (`Could not find a version that satisfies the requirement paho-mqtt`) | Re-ran `pip install --upgrade pip` and `pip install -r requirements.txt` with network access outside sandbox; succeeded cleanly | 2026-12-29 |
+| `RES-002` | MQTT Broker Security | `docker-compose.yml` originally mapped `1883:1883` and `9001:9001` on all interfaces | Hardened to `127.0.0.1:1883:1883` only and removed unnecessary WebSockets listener `9001` | 2026-12-29 |
 
 ---
 

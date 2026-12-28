@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Blueprint (Pre-Execution) |
+| **Document Status** | Local Broker Verified (Phase 1 Task 2) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -19,15 +19,20 @@
 
 ---
 
-## 2. Planned Broker Configuration
+## 2. Broker Configuration & Local Verification
 
-| Parameter | Planned Default | Notes |
+| Parameter | Value / Default | Status / Notes |
 | :--- | :--- | :--- |
-| Broker Host | `localhost` (or LAN IP for ESP32) | ESP32 must use the broker machine's LAN IP, not `localhost` |
-| Port | `1883` (unencrypted dev) | TLS (`8883`) optional for production deployments |
-| Protocol | MQTT v3.1.1 | Broad compatibility with ESP32 `PubSubClient` and `paho-mqtt` |
-| Authentication | Configurable (username/password) | Optional in local sandbox; recommended beyond localhost |
-| Keep-Alive | `60` seconds | Used by broker to detect dropped connections |
+| Broker Host (Local Dev) | `127.0.0.1` (`localhost`) | Verified locally via `paho-mqtt 2.2.0` (`CONNECT reason_code=Success`) |
+| Port | `1883` (TCP, unencrypted dev) | `docker-compose.yml` binds host side strictly to `127.0.0.1:1883:1883` |
+| Unused Port `9001` (WebSockets) | Removed | Not required by architecture; removed to reduce attack surface |
+| Native Mosquitto Binary | `C:\Program Files\mosquitto\mosquitto.exe` | Version `2.1.2`; existing local broker instance already owns port `1883` |
+| Docker Compose Broker | `eclipse-mosquitto:2` | Config hardened; Docker Desktop is not installed on this machine |
+| Protocol | MQTT v3.1.1 | Compatible with ESP32 `PubSubClient` and Python `paho-mqtt` |
+| Authentication | `allow_anonymous true` (local dev only) | Never expose publicly without authentication and TLS |
+| Keep-Alive | `60` seconds (`30` s used in connectivity check) | Used by broker to detect dropped connections |
+
+> **ESP32 Note:** For future hardware testing on a local LAN, the ESP32 will need the broker host's LAN IP (not `localhost`) and deliberate firewall/listener configuration — do not expose port `1883` to the public internet.
 
 ---
 

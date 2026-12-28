@@ -48,12 +48,13 @@
 
 ---
 
-## 3. External Infrastructure / Tools (Planned)
+## 3. External Infrastructure / Tools
 
-| Tool | Purpose | Target Phase | Installed? | Version |
+| Tool | Purpose | Target Phase | Installed? | Version / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| Eclipse Mosquitto MQTT Broker | Local MQTT message broker (`localhost:1883`) | Phase 4 | No | — |
-| MQTT Explorer / `mosquitto_sub` (optional) | Debug and inspect live MQTT traffic | Phase 4 | No | — |
+| Eclipse Mosquitto MQTT Broker (Native) | Local MQTT message broker (`127.0.0.1:1883`) | Phase 1+ | Yes | `2.1.2` (`C:\Program Files\mosquitto\mosquitto.exe`); live on `127.0.0.1:1883` and verified via `paho-mqtt 2.2.0` |
+| Docker & Docker Compose | Optional containerized Mosquitto runtime | Optional | No | Not installed (`docker` not found in `PATH` or default Program Files path) |
+| MQTT Explorer / `mosquitto_sub` (optional) | Debug and inspect live MQTT traffic | Optional | Not verified | Used temporary `.venv` `paho-mqtt` test client instead |
 
 ---
 
@@ -84,8 +85,8 @@ Sensitive values (Wi-Fi passwords, broker credentials, SMTP passwords) must neve
 
 - **`.gitignore`:** Excludes `.venv/`, `venv/`, `__pycache__/`, `*.py[cod]`, `.env`, `*.db`, `*.sqlite`, `*.sqlite3`, `.vscode/`, `.idea/`, `*.tmp`, `*.log`, `.DS_Store`, `Thumbs.db`. Verified with `git check-ignore -v .venv` → `.gitignore:2:.venv/	.venv`.
 - **`.env.example`:** Placeholder template for MQTT, SQLite, alert threshold, notification, simulator, and dashboard variables.
-- **`docker-compose.yml`:** Defines local `eclipse-mosquitto:2` container exposing ports `1883` (MQTT) and `9001` (WebSockets), mounting `./mosquitto/config/mosquitto.conf`.
-- **`mosquitto/config/mosquitto.conf`:** Local development broker listener configuration.
+- **`docker-compose.yml`:** Defines local `eclipse-mosquitto:2` container bound strictly to `127.0.0.1:1883:1883` (no external exposure; unnecessary WebSockets port `9001` removed), mounting `./mosquitto/config/mosquitto.conf`.
+- **`mosquitto/config/mosquitto.conf`:** Minimal local development broker listener configuration (`listener 1883`, `allow_anonymous true`, `persistence false`, `log_dest stdout`).
 - **`README.md`:** Project overview, author (**Akash Das**), structure, `.venv` setup, and 10-phase roadmap.
 - **`LICENSE`:** Pending selection by project author **Akash Das**.
 
@@ -98,3 +99,4 @@ Sensitive values (Wi-Fi passwords, broker credentials, SMTP passwords) must neve
 | 2026-12-29 | Initial documentation created | — | Blueprint only | Pre-execution documentation setup |
 | 2026-12-29 | Python `.venv` & `requirements.txt` | Not created | Python `3.11.0`, `pip 26.3.1`, `paho-mqtt 2.2.0`, `streamlit 1.69.0`, `pandas 3.1.2` | Phase 1 Task 1 environment setup |
 | 2026-12-29 | `.gitignore`, `.env.example`, `docker-compose.yml`, `mosquitto.conf`, `README.md` | Not present | Created | Phase 1 Task 1 scaffolding |
+| 2026-12-29 | `docker-compose.yml` & `mosquitto.conf` | `1883:1883`, `9001:9001` | `127.0.0.1:1883:1883` only | Restrict broker to localhost; remove unused WebSockets port `9001` |

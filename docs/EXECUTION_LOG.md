@@ -128,3 +128,16 @@ This log maintains a chronological record of every development action, implement
   - `.\.venv\Scripts\python.exe -m pip list` → recorded versions in `DEPENDENCIES_AND_CONFIGURATION.md`
   - `git check-ignore -v .venv` → `.gitignore:2:.venv/	.venv`
 - **Next Step:** Await next Phase 1 task instruction.
+
+### 2026-12-29 — Phase 1, Task 2: MQTT Broker Configuration & Environment Verification
+
+- **Phase:** Phase 1 — Environment Setup
+- **Author:** Akash Das
+- **Summary:** Inspected `docker-compose.yml` and `mosquitto/config/mosquitto.conf`, restricted Docker host port binding to `127.0.0.1:1883:1883` (removed unused WebSockets port `9001`), checked Docker/Mosquitto availability, and verified live local MQTT pub/sub connectivity using a temporary `.venv` `paho-mqtt 2.2.0` script.
+- **Findings:**
+  - Docker & Docker Compose are **not installed** on this machine (`docker` not recognized; default Docker path absent).
+  - Native Eclipse Mosquitto `2.1.2` **is installed** at `C:\Program Files\mosquitto\mosquitto.exe`.
+  - Launching a second Mosquitto instance exited with `Only one usage of each socket address` because an existing broker instance is already bound to port `1883`.
+  - Temporary `.venv` `paho-mqtt 2.2.0` client connected to `127.0.0.1:1883`, subscribed (`Granted QoS 1`), published, and received `{"test": "phase1_task2", "status": "ok"}` on `waste/bins/TEST-001/connectivity` (`RESULT: PASS`).
+- **Files Modified:** `docker-compose.yml`, `mosquitto/config/mosquitto.conf`, and 6 `docs/` files.
+- **Next Step:** Await next Phase 1 task instruction (no publisher, collector, or Phase 2 work started).

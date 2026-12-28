@@ -54,3 +54,12 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 | `T-ENV-03` | `.\.venv\Scripts\python.exe -m pip --version` | Pip resolves inside `.venv\` | `pip 26.3.1` (upgraded from `22.3`) | Pass |
 | `T-ENV-04` | `.\.venv\Scripts\python.exe -m pip check` | No broken requirements | `No broken requirements found.` | Pass |
 | `T-ENV-05` | `git check-ignore -v .venv` | `.venv` ignored by `.gitignore` | `.gitignore:2:.venv/	.venv` | Pass |
+
+### 2026-12-29 — Phase 1, Task 2: MQTT Broker & Connectivity Verification
+
+| Check ID | Validation Command / Check | Expected Result | Actual Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `T-MQ-ENV-01` | `docker --version` / `docker compose version` | Report availability | Docker not installed | Not Available |
+| `T-MQ-ENV-02` | `Test-Path "C:\Program Files\mosquitto\mosquitto.exe"` | Check native binary | `True` (Mosquitto `2.1.2`) | Pass |
+| `T-MQ-ENV-03` | Temporary `.venv` `paho-mqtt 2.2.0` pub/sub on `127.0.0.1:1883` (`waste/bins/TEST-001/connectivity`, QoS 1) | Connect, subscribe, publish, receive exact payload | `CONNECT reason_code=Success`, `Granted QoS 1`, payload echoed verbatim (`RESULT: PASS`) | Pass |
+| `T-MQ-ENV-04` | `docker-compose.yml` port binding review | Bound to localhost only (`127.0.0.1:1883`) | Hardened to `127.0.0.1:1883:1883`; port `9001` removed | Pass |

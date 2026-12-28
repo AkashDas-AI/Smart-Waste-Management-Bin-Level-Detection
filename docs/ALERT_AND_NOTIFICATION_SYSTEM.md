@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 5 & Phase 7 Audited (`131/131 OK`; awaiting closure approval) |
+| **Document Status** | Phase 5 & Phase 7 Audited; Phase 8 SQLite Event Persistence Active |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -133,7 +133,7 @@ class NotificationEvent:
 ### 4.4 Shared Delivery, State & Error Handling
 
 - **Single emission per cycle:** `PipelineDashboardAdapter.sample_once()` passes each `BinStatusResult` into `NotificationEngine.process()` once; ordinary Streamlit reruns only read stored events (no duplicate alerts or repeated console output).
-- **In-memory state only (Version 1):** Independent per-bin state; restarting the application clears active notifications and history (SQLite persistence deferred to Phase 8).
+- **Restart behavior (known Version 1 limitation):** Historical `NotificationEvent` rows are persisted durably in SQLite (`notification_events`), whereas `NotificationEngine` active state is **in-memory only**. Historical events survive application restarts, but active notification state is **not** restored after restart—therefore a `FULL` reading after restart may generate another `COLLECTION_REQUIRED` event with a new `event_id` and `notification_id`. This is an intentional Version 1 design limitation, not a database persistence defect.
 - **Channel error isolation:** Console write/encoding errors are caught without corrupting `NotificationEngine` state or blocking dashboard display.
 - **Out of scope:** No MQTT, email, SMS, WhatsApp, external APIs, SQLite, or physical hardware.
 

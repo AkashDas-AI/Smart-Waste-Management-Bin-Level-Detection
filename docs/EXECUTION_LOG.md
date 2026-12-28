@@ -450,3 +450,14 @@ This log maintains a chronological record of every development action, implement
 - **Validation:** `148/148 OK` (`7.234s`, exit `0`), `-W error -m py_compile` exit `0`, `pip check` exit `0`, `git diff --check` clean, `data/` contains only `.gitkeep`.
 - **Documentation Updated:** `DOCUMENTATION_INDEX.md`, `TESTING_REPORTS.md`, `EXECUTION_LOG.md`.
 - **Recommendation:** **APPROVE** Phase 9 closure (pending independent review; Phase 10 not started).
+
+### 2026-12-29 — Pre-Phase 10 Preparation: Config Cleanup, MIT License, Docker Scope & Live Browser Verification (`ISS-006`)
+
+- **Author:** Akash Das
+- **Summary:**
+  1. Cleaned stale unsupported threshold entries (`WARNING_THRESHOLD_PCT=70.0`, `FULL_THRESHOLD_PCT=90.0`, `HYSTERESIS_PCT=5.0`) from `.env.example` and updated `DEPENDENCIES_AND_CONFIGURATION.md` to match Version 1 fixed `50%`/`80%` thresholds with no hysteresis.
+  2. Documented the Version 1 notification restart limitation (`NotificationEngine` active state in-memory only; SQLite events persist durably) in `ALERT_AND_NOTIFICATION_SYSTEM.md` and `DEBUGGING_AND_KNOWN_ISSUES.md` (`ISS-007`).
+  3. Added root `LICENSE` (MIT License, Copyright (c) 2026 Akash Das) and updated `README.md` & `DOCUMENTATION_INDEX.md`.
+  4. Documented intentional Version 1 Docker exclusion (native Mosquitto `2.1.2` selected; historical `docker-compose.yml` retained for reference) in `README.md`, `DEPENDENCIES_AND_CONFIGURATION.md`, and `DEBUGGING_AND_KNOWN_ISSUES.md` (`ISS-002`).
+  5. Verified live Streamlit dashboard and auto-refresh (`ISS-006`) in a **real Chrome browser** at `http://127.0.0.1:8501` against the real `data/smart_waste.db` (zero JS/runtime errors; manual sample `24 → 28`, filter non-sampling verified, `Auto-refresh` ON `40 → 44 → 48` over `~8.02 s` with notifications held at `3`, OFF stopped at `60`).
+- **Next Step:** Stop and submit briefing for independent review before Phase 10 GitHub repository creation and upload.

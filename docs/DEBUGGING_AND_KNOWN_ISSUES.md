@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Active Issues** | 5 Open (`ISS-001`–`ISS-004`, `ISS-006`) · 1 Resolved (`ISS-005`) |
+| **Active Issues** | 2 Open (`ISS-003`, `ISS-004` constraint) · 3 Resolved (`ISS-001`, `ISS-005`, `ISS-006`) · 1 Scope Decision (`ISS-002`) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -13,12 +13,14 @@
 
 | Issue ID | Severity | Component | Description | Root Cause | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `ISS-001` | Low | Repository Metadata | `LICENSE` file not created yet | Pending license choice by author **Akash Das** | Open (Pending Decision) |
-| `ISS-002` | Low | Broker Runtime (Docker) | Docker and Docker Compose are not installed on this machine; container startup (`docker compose up`) could not be executed | Docker Desktop not present | Open (Optional — native Mosquitto `2.1.2` verified on `127.0.0.1:1883`) |
+| `ISS-001` | Low | Repository Metadata | `LICENSE` file not created yet | Pending license choice by author **Akash Das** | **Resolved** — MIT License (Copyright (c) 2026 Akash Das) added at root `LICENSE` |
+| `ISS-002` | Informational | Broker Runtime (Docker) | Docker and Docker Compose are not installed on this machine | Intentional Version 1 scope decision (not a defect or blocker) | **Deferred / Scope Decision** — Docker excluded from Version 1; native Mosquitto `2.1.2` is the selected broker approach (historical `docker-compose.yml` retained for reference) |
 | `ISS-003` | Medium (Verification Limitation) | Broker Identity & Binding | Could not identify the owning PID, process name, or exact interface binding on port `1883` from the sandbox | `Get-Service` failed with `Cannot open Service Control Manager on computer '.'`; `Get-NetTCPConnection`, `netstat -ano`, and `Get-Process` returned empty inside sandbox isolation | Open — Recommended quick host-terminal check (`netstat -ano | findstr :1883`) before LAN/hardware testing |
 | `ISS-004` | Informational (Project Constraint) | Hardware Availability | No physical ESP32 or HC-SR04 hardware available for Version 1 | Version 1 is intentionally 100% simulation-based | Active Constraint (Mitigated via Virtual ESP32 + Virtual HC-SR04 implementation in `simulator/`) |
 | `ISS-005` | Informational (Design Note) | Periodic Sampling | `sampling_interval_s` is metadata only in Phase 2 sensor layer | Kept synchronous for deterministic tests; scheduled enforcement now implemented in `backend/measurement_runner.py` (`MeasurementRunner`) | Resolved / Addressed in Phase 3 Task 2 & Verified in Task 3 |
-| `ISS-006` | Low (Verification Limitation) | Dashboard Auto-Refresh | Live wall-clock `@st.fragment(run_every=...)` timer cadence and toggle-off stop behavior not yet verified in a real browser | Automated verification used headless `AppTest`, which does not execute real timer intervals | Open — Manual browser check recommended (`streamlit run dashboard/app.py`) |
+| `ISS-006` | Low (Verification Limitation) | Dashboard Auto-Refresh | Live wall-clock `@st.fragment(run_every=...)` timer cadence and toggle-off stop behavior | Previously tested via headless `AppTest` only | **Resolved (2026-12-29)** — Verified in real Chrome browser at `http://127.0.0.1:8501`: `Auto-refresh` ON (`3 s`) incremented `Logged readings` `40 → 44 → 48` over `~8.02 s` with notifications held at `3`; OFF stopped at `60 → 60 → 60` over `~6.03 s` |
+| `ISS-007` | Informational (Design Note) | Notifications (Restart) | `NotificationEngine` active state is in-memory only; historical events persist in SQLite | Version 1 design decision | Active Constraint — After restart, active state is not restored, so a `FULL` reading may emit another `COLLECTION_REQUIRED` event (not a SQLite persistence defect) |
+| `ISS-008` | Low (Console Warning) | Live Bar Chart (Vega-Lite) | Browser DevTools logged 6 Vega-Lite warnings about conflicting scale domains/ranges when overlaying status bars and `50%`/`80%` threshold rules, plus 1 form-label accessibility notice | Altair layer combining two categorical `color` scales | Open (Cosmetic / Non-Blocking) — Zero JS or UI runtime errors; chart renders correctly |
 
 ---
 

@@ -429,3 +429,17 @@ Every phase will be validated using clearly defined pass/fail checks before movi
   - `data/` verified: contains `.gitkeep` only.
 - **Note on Browser Verification:** Headless Streamlit `AppTest` only; live browser chart inspection and auto-refresh cadence (`ISS-006`) remain unverified.
 - **Recommendation:** **READY FOR APPROVAL** (Phase 9 complete; Phase 10 not started).
+
+---
+
+## Pre-Phase 10 Verification: Live Chrome Browser & Auto-Refresh (`ISS-006`) (2026-12-29)
+
+- **Method:** **Real Chrome browser** (via Chrome DevTools browser verifier) connected to `.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py --server.port 8501 --server.address 127.0.0.1 --server.headless true` using the real `data/smart_waste.db`.
+- **Results:**
+  1. **Startup load:** Clean load, zero exceptions/red banners, `SIMULATION ONLY — VERSION 1` banner displayed, `Logged readings: 24`, `Logged notifications: 2` loaded read-only.
+  2. **Manual `Sample / refresh`:** `BIN-001` (`NORMAL`, `28.3%`), `BIN-002` (`WARNING`, `61.6%`), `BIN-003` (`FULL`, `87.9%`, alert emitted), `BIN-004` (`UNKNOWN`, `N/A`, `TIMEOUT`). `Logged readings: 24 → 28` (`+4`), `Logged notifications: 2 → 3`. All 4 charts & 4 tables rendered cleanly.
+  3. **Historical bin filter (`All bins` → `BIN-001` → `All bins`):** `BIN-001` showed `7` readings / `0` notifications; returning to `All bins` showed `28` readings / `3` notifications (no sampling triggered).
+  4. **Auto-refresh ON (`3 s` interval):** Real wall-clock updates verified: `40` (`23:01:19.865Z`) → `44` (`23:01:23.871Z`, `~4.01 s`) → `48` (`23:01:27.886Z`, `~8.02 s`), `Logged notifications` stayed `3` (duplicate suppression confirmed).
+  5. **Auto-refresh OFF:** Stopped cleanly: `60` (`23:01:38.820Z`) → `60` (`23:01:41.834Z`, `~3.01 s`) → `60` (`23:01:44.850Z`, `~6.03 s`), UI remained usable.
+  6. **Console:** `0` JS/runtime errors; `6` non-blocking Vega-Lite scale-conflict warnings on the layered live bar chart and `1` DevTools form-label notice (`ISS-008`).
+- **`ISS-006` Status:** **Resolved.**

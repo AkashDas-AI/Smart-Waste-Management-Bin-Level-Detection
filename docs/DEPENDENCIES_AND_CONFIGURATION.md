@@ -53,7 +53,7 @@
 | Tool | Purpose | Target Phase | Installed? | Version / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | Eclipse Mosquitto MQTT Broker (Native) | Local MQTT message broker (`127.0.0.1:1883`) | Phase 1+ | Yes | `2.1.2` (`C:\Program Files\mosquitto\mosquitto.exe`); live on `127.0.0.1:1883` and verified via `paho-mqtt 2.2.0` |
-| Docker & Docker Compose | Optional containerized Mosquitto runtime | Optional | No | Not installed (`docker` not found in `PATH` or default Program Files path) |
+| Docker & Docker Compose | Intentionally excluded from Version 1 (deferred) | Deferred | No | Not required to run the project; native Mosquitto is the selected broker approach (historical `docker-compose.yml` kept for reference) |
 | MQTT Explorer / `mosquitto_sub` (optional) | Debug and inspect live MQTT traffic | Optional | Not verified | Used temporary `.venv` `paho-mqtt` test client instead |
 
 ---
@@ -70,9 +70,7 @@ Sensitive values (Wi-Fi passwords, broker credentials, SMTP passwords) must neve
 | `MQTT_PASSWORD` | *(optional)* | Broker authentication password |
 | `MQTT_TOPIC_PREFIX` | `waste/bins` | Root topic prefix for bin messages |
 | `SQLITE_DB_PATH` | `data/smart_waste.db` | Path to SQLite database file |
-| `WARNING_THRESHOLD_PCT` | `70.0` | Fill % threshold for `WARNING` state |
-| `FULL_THRESHOLD_PCT` | `90.0` | Fill % threshold for `FULL` state |
-| `HYSTERESIS_PCT` | `5.0` | Buffer to prevent threshold flapping |
+| `WARNING_THRESHOLD_PCT` / `FULL_THRESHOLD_PCT` / `HYSTERESIS_PCT` | *Removed from `.env.example`* | Version 1 uses fixed `50.0%` (`WARNING`) and `80.0%` (`FULL`) thresholds with **no hysteresis** in `backend/alert_classifier.py` (not env-configurable) |
 | `NOTIFICATION_COOLDOWN_MINUTES` | `30` | Minimum interval between repeat alerts |
 | `SIMULATOR_INTERVAL_SECONDS` | `5` | Publish interval for simulated telemetry |
 | `DEFAULT_EMPTY_DISTANCE_CM` | `100.0` | Default empty bin sensor distance |
@@ -88,7 +86,7 @@ Sensitive values (Wi-Fi passwords, broker credentials, SMTP passwords) must neve
 - **`docker-compose.yml`:** Defines local `eclipse-mosquitto:2` container bound strictly to `127.0.0.1:1883:1883` (no external exposure; unnecessary WebSockets port `9001` removed), mounting `./mosquitto/config/mosquitto.conf`.
 - **`mosquitto/config/mosquitto.conf`:** Minimal local development broker listener configuration (`listener 1883`, `allow_anonymous true`, `persistence false`, `log_dest stdout`).
 - **`README.md`:** Project overview, author (**Akash Das**), structure, `.venv` setup, and 10-phase roadmap.
-- **`LICENSE`:** Pending selection by project author **Akash Das**.
+- **`LICENSE`:** MIT License — Copyright (c) 2026 **Akash Das**.
 
 ---
 

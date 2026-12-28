@@ -383,3 +383,19 @@ Every phase will be validated using clearly defined pass/fail checks before movi
   - `data/` verified: contains `.gitkeep` only (no test-generated DB or `-wal`/`-shm` sidecars).
 - **Note on Browser Verification:** Automated verification used headless Streamlit `AppTest`; live browser auto-refresh cadence (`ISS-006`) remains unverified.
 - **Recommendation:** **READY FOR APPROVAL** (Phase 8 complete; Phase 9 not started).
+
+---
+
+## Phase 9 — Task 1: Visualization & Analytics Test Plan (Planned — Not Executed)
+
+- **Scope:** Architecture & test specification only; **no Phase 9 tests have been implemented or executed yet**. Baseline remains `140/140 OK` (Phase 8 closure `cba1bd4`).
+- **Planned Deterministic Test Cases (using `tempfile.TemporaryDirectory()` and fixed UTC timestamps):**
+  1. Historical fill-trend ordering, UTC timestamp formatting, and time-range boundary filtering.
+  2. Multi-bin comparison preserving unequal per-bin sampling counts.
+  3. Invalid / `UNKNOWN` / `None` readings retained as gaps (never coerced to `0%`, excluded from valid averages/maxima).
+  4. Status distribution reading counts matching exact fixture records.
+  5. Notification lifecycle grouping by `notification_id` (required-only unresolved, required+resolved single cycle, repeated cycles).
+  6. Empty dataset and single-point dataset handling without exceptions.
+  7. Bounded query limit enforcement and truncation flag reporting.
+  8. Headless Streamlit `AppTest` verification confirming analytics views never trigger `sample_once()`.
+  9. Full regression compatibility with all 140 Phase 2–8 tests.

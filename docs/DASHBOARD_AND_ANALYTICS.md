@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | **Implemented & Tested** — Phase 6 closed; Phase 7 notifications & Phase 8 SQLite history **implemented** |
+| **Document Status** | Phase 6–8 Implemented; **Phase 9 Visualization Architecture Defined (Planned — Not Implemented)** |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -103,3 +103,91 @@ class BinSnapshot:
 | **Peak Fill Hours / Days** | `bin_readings` | Optimize collection schedules around high-waste periods |
 | **Alert Resolution Time** | `alerts` | Track average time from `FULL` alert to bin emptying |
 | **Simple Overflow Estimate (Optional)** | Recent linear slope of `bin_readings` | Estimate time remaining until a bin hits `80%` (`FULL`, aligned with Version 1 threshold) |
+
+---
+
+## 6. Phase 9 Visualization & Analytics Architecture (Planned — Not Implemented)
+
+> **Status:** **Architecture & specification only.** No chart code, analytics module, or Phase 9 tests have been implemented yet. Version 1 remains **100% simulation-only** (`source = "virtual_esp32_hcsr04"`). All charts and metrics must be clearly labelled **simulation-derived**.
+
+### 6.1 Chart Technology Decision (Zero New Dependencies)
+
+Already installed inside `.venv` (verified via `pip list` in `DEPENDENCIES_AND_CONFIGURATION.md`):
+- **`altair 6.4.0`** (primary chart engine via `st.altair_chart`) — supports explicit axis formatting, UTC timestamps, custom status color palettes (`NORMAL` green, `WARNING` orange, `FULL` red, `UNKNOWN` gray), null/gap handling without coercing `NULL` to `0`, and layered threshold lines (`50%` WARNING, `80%` FULL).
+- **`pandas 3.1.2`** — pure DataFrame preparation, grouping, and aggregation.
+- **`streamlit 1.69.0`** — presentation layer using `width="stretch"` and accessible `alt=` descriptions.
+- **No new packages** added to `requirements.txt`.
+
+### 6.2 Planned Module Decomposition
+
+| Planned Module | Responsibility |
+| :--- | :--- |
+| `dashboard/analytics.py` *(planned — UI-free)* | Pure Python/Pandas transformation functions consuming `TelemetryRecord`, `NotificationEvent`, and `BinSnapshot` sequences. Computes trend frames, status counts, notification lifecycle cycles (grouped by `notification_id`), and operational summaries. Completely unit-testable without Streamlit. |
+| `dashboard/data_adapter.py` *(minor extension planned)* | Expose bounded read-only query helpers forwarding filtered records to `dashboard/analytics.py` without triggering `sample_once()`. |
+| `dashboard/app.py` *(UI section planned)* | Render a dedicated **Visualizations & Analytics (Simulated)** section placing charts cleanly alongside existing live cards and historical tables. |
+
+### 6.3 Planned Visualizations
+
+1. **Current Bin Fill-Level Comparison (Live Bar Chart)**
+   - **Input:** `latest_snapshots` (`BinSnapshot` — **strictly live**, never mixed with historical rows).
+   - **Encoding:** `bin_id` (x) vs. `fill_percent` (y, `0–100%`), colored by `status` (`NORMAL` green, `WARNING` orange, `FULL` red).
+   - **Invalid/UNKNOWN handling:** `fill_percent=None` is excluded from numeric bars and annotated explicitly as `N/A — UNKNOWN` (never plotted as `0%`). Reference rules at `50%` and `80%`.
+2. **Historical Fill-Level Trend (Line Chart — Single & Multi-Bin)**
+   - **Input:** Filtered `TelemetryRecord` rows from `telemetry_logs` (`reading_timestamp_utc`, `bin_id`, `fill_percent`, `is_valid`).
+   - **Encoding:** `reading_timestamp_utc` (x, UTC formatted) vs. `fill_percent` (y, `0–100%`), color/series by `bin_id`.
+   - **Invalid/missing handling:** Invalid rows keep `fill_percent = NaN`/`None` so Altair leaves visible gaps instead of connecting across outages or plotting `0%`.
+3. **Historical Status Distribution (Bar Chart)**
+   - **Input:** Filtered `TelemetryRecord` rows from `telemetry_logs`.
+   - **Encoding:** Counts of **readings** (explicitly labelled `"Reading Count"`, **not** unique bins or time duration) per `status` (`NORMAL`, `WARNING`, `FULL`, `UNKNOWN`).
+   - **Fairness safeguard:** Also display total sample count per bin when comparing multiple bins so unequal sampling counts are visible.
+4. **Collection Notification Lifecycle Summary (Grouped Event View + Bar Chart)**
+   - **Input:** Filtered `NotificationEvent` rows from `notification_events`.
+   - **Grouping:** Group strictly by shared `notification_id` (one cycle = one `COLLECTION_REQUIRED` optionally paired with one `COLLECTION_RESOLVED`).
+   - **Metrics:**
+     - `Total cycles` (`COLLECTION_REQUIRED` count)
+     - `Resolved cycles` (matching `COLLECTION_RESOLVED` present)
+     - `Unresolved cycles` (`COLLECTION_REQUIRED` without matching `COLLECTION_RESOLVED`)
+     - Bar chart of cycle counts per `bin_id` (labelled **simulated notification cycles**, never physical pickups).
+5. **Operational Summary Metrics (Computed from Filtered Stored Data Only)**
+   - Average fill % (over **valid** readings only; `N/A` if none)
+   - Maximum fill % (over **valid** readings only; `N/A` if none)
+   - Count of `FULL` readings and `WARNING` readings
+   - Most recent **valid** reading per bin (timestamp UTC + fill %)
+   - Collection notification cycle count per bin
+
+### 6.4 Query, Filtering, Aggregation & Limits Strategy
+
+- **Read-only guarantee:** Analytics never invoke `sample_once()` or alter live `st.session_state["latest_snapshots"]`.
+- **Filters:** Reuse the existing bin selector (extended to optional multi-bin selection for comparison) and UTC time-range selector (`Last 1 hour`, `Last 24 hours`, `Last 7 days`, `All time`).
+- **Bounded queries:** Enforce explicit row limits (`DEFAULT_HISTORY_LIMIT = 500`, max `2000` for analytics queries) inside SQLite repositories; surface a caption when a result set hits the limit so users know data is truncated rather than silently complete.
+- **Aggregation placement:** Raw row retrieval & range filtering stay in SQLite repositories (`storage/repositories.py`); statistical/lifecycle aggregations stay in pure Python/Pandas inside `dashboard/analytics.py` for clean testability and zero SQL dialect lock-in.
+- **Sparse/empty data:** Empty datasets render explicit `st.info` messages; single-point series render markers/points without crashing; `UNKNOWN`-only datasets display `N/A` for average/max fill % while still counting `UNKNOWN` readings.
+
+### 6.5 Analytics Correctness Safeguards (Mandatory)
+
+1. **Never coerce `UNKNOWN` or `None` to `0%`** in any chart, average, or summary.
+2. **Never mix live snapshots with historical records** in the same chart or metric.
+3. **Never double-count** `COLLECTION_REQUIRED` and `COLLECTION_RESOLVED` as two separate collection cycles; always correlate via `notification_id`.
+4. **Never claim physical waste collection** from `COLLECTION_RESOLVED` events (they represent simulated level drops below `80%`).
+5. **Always disclose sample counts** when comparing multiple bins with unequal logging frequencies.
+6. **Always label charts and summaries as simulation-derived** (`virtual_esp32_hcsr04`).
+7. **No schema-breaking changes** to `storage/database.py` (existing `PRAGMA user_version = 1` remains valid).
+
+### 6.6 Dashboard Layout Placement (Complementing Existing Views)
+
+1. Header & Simulation-Only Banner
+2. **Live Monitoring:** Overview KPIs → Bin Status Cards → **Current Live Fill-Level Bar Chart** → Simulated Notifications → Live Overview Table
+3. Divider → **Historical Analytics (SQLite — read-only, simulated):** Shared Bin & UTC Time-Range Filters → Operational Summary Metrics → Historical Fill-Level Trend Line Chart → Status Distribution Bar Chart + Notification Cycle Summary → Existing Historical Telemetry & Notification Tables
+
+### 6.7 Planned Testing Strategy (Phase 9 Task 3)
+
+Deterministic unit and integration tests using `tempfile.TemporaryDirectory()` and fixed UTC timestamps:
+- Trend ordering, UTC timestamp formatting, and time-range boundary filtering.
+- Multi-bin comparison with unequal sampling counts.
+- `UNKNOWN` / `None` / invalid reading preservation (gaps, never `0%`, excluded from valid averages).
+- Status counts matching exact fixture records.
+- Notification cycle grouping via `notification_id` (required-only unresolved, required+resolved single cycle, repeated cycles).
+- Empty dataset and single-point dataset handling.
+- Bounded query limit enforcement and truncation flag.
+- Headless `AppTest` verification confirming analytics rendering never triggers `sample_once()`.
+- Full regression compatibility with all 140 Phase 2–8 tests.

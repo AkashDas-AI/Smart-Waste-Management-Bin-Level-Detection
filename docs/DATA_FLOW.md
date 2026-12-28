@@ -16,6 +16,9 @@
 > `VirtualESP32Node` → **Phase 3 Validation/Filtering** → **Phase 4 Fill Calc** → **Phase 5 Status Classification** → **Phase 7 Notification Engine** → **Phase 8 SQLite Repositories (`storage/`)** → **`telemetry_logs` & `notification_events`** (read-only queries back to Streamlit dashboard history views).
 >
 > Historical charts/analytics (Phase 9), MQTT publishing, and physical hardware remain outside Phase 8.
+>
+> **Phase 9 Planned Read-Only Analytics Extension (Not Implemented):**
+> `telemetry_logs` & `notification_events` → bounded read-only repository queries → `dashboard/analytics.py` (Pandas aggregation & `notification_id` cycle grouping) → Altair charts & operational summary metrics in `dashboard/app.py`. Live `BinSnapshot` data feeds only the live comparison bar chart and is never mixed into historical series.
 
 Telemetry moves through the system in a deterministic pipeline from virtual distance sensing (or future physical sensing) to persistent storage, alerting, notification, and visualization:
 

@@ -125,3 +125,20 @@ Every phase will be validated using clearly defined pass/fail checks before movi
   - `TestDistanceValidator` (5): valid boundaries, non-clamped out-of-range, preserved error details, non-finite/missing via bypassed reading, naive timestamp rejection
   - `TestMedianDistanceFilter` (7): default/invalid window, startup & eviction, spike rejection, step-change (`[10.0, 10.0, 98.0, 98.0, 98.0]`), per-bin independence & reset, invalid exclusion, window size 1 pass-through
   - `TestMeasurementRunner` (5): `run_once()` multi-bin, bounded cycles with injected monotonic clock/sleep, `stop()` callback, per-bin exception isolation, graceful `KeyboardInterrupt` shutdown
+
+### 2026-12-29 — Phase 3, Task 3: End-to-End Distance Measurement Scenario Report (Simulated)
+
+- **Test File:** `tests/test_measurement_scenarios.py`
+- **Command:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+- **Exit Code:** `0`
+- **Result:** **`Ran 46 tests in 0.006s — OK`** (`7` end-to-end scenario tests + `20` Phase 3 unit tests + `19` Phase 2 unit tests)
+- **Compilation Check:** `py_compile` across all 8 simulator, backend, and test files → `exit code 0`
+- **Dependency Check:** `.\.venv\Scripts\python.exe -m pip check` → `No broken requirements found.` (`exit code 0`)
+- **Scenarios Verified:**
+  - `A`: Stable bin levels (`100.0`, `58.0`, `22.0`, `10.0 cm`) over 3 cycles
+  - `B`: Gradual waste accumulation (`95.0 → 15.0 cm`), non-increasing filtered trend
+  - `C`: Sudden disposal (`10.0 → 98.0 cm`, adapted `[10.0, 10.0, 98.0, 98.0, 98.0]`) + explicit `reset()` immediate adoption
+  - `D`: Deterministic fixed-seed noise (`seed=99`) + isolated `250.0 cm` spike rejected (`filtered < 60.0 cm`)
+  - `E`: Failures (`OUT_OF_RANGE`, `TIMEOUT`, `SENSOR_UNAVAILABLE`, `HARDWARE_ERROR`) excluded from filter buffer + clean recovery
+  - `F`: 3-bin isolation (`BIN-A`, `BIN-B` healthy while `BIN-C` times out)
+  - `G`: Runner scheduling (`sleeps=[4.6, 4.7]`, zero sleep after final cycle), `stop()` callback, and exception isolation (`source="measurement_runner"`)

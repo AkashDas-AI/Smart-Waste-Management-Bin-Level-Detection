@@ -4,16 +4,16 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 6 Dashboard Data Flow Defined — Planned (Phase 6 Task 1) |
+| **Document Status** | Phase 6 Dashboard Data Flow Implemented (Phase 6 Task 2 — Simulation-Only) |
 | **Last Updated** | 2026-12-29 |
 
 ---
 
 ## 1. End-to-End Data Flow Summary
 
-> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The pipeline through **Phase 6 (planned)** is:
+> **Version 1 Scope Note:** In Version 1, Step 1 (`Measure`) is executed exclusively by the **Virtual ESP32 + Virtual HC-SR04** Python sensor layer (`source = "virtual_esp32_hcsr04"`). The active implemented pipeline through **Phase 6** is:
 >
-> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** → **Phase 5 `BinStatusClassifier`** → **`BinStatusResult`** → **Phase 6 `PipelineDashboardAdapter` (planned)** → **`BinSnapshot`** → **Streamlit UI (planned)**.
+> `VirtualESP32Node` / `DistanceSensor` → **Phase 3 `DistanceValidator`** → **Phase 3 `MedianDistanceFilter`** → **`MeasuredDistance`** → **Phase 4 `FillLevelCalculator`** → **`FillLevelResult`** → **Phase 5 `BinStatusClassifier`** → **`BinStatusResult`** → **Phase 6 `PipelineDashboardAdapter`** → **`BinSnapshot`** → **Streamlit UI (`dashboard/app.py`)**.
 >
 > Notifications (Phase 7), SQLite persistence (Phase 8), historical visualization/analytics (Phase 9), and MQTT publishing remain strictly outside Phase 6.
 

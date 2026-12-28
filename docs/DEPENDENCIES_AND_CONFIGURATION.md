@@ -77,7 +77,7 @@ Sensitive values (Wi-Fi passwords, broker credentials, SMTP passwords) must neve
 | `SIMULATOR_INTERVAL_SECONDS` | `5` | Publish interval for simulated telemetry |
 | `DEFAULT_EMPTY_DISTANCE_CM` | `100.0` | Default empty bin sensor distance |
 | `DEFAULT_FULL_DISTANCE_CM` | `10.0` | Default full bin sensor distance |
-| `DASHBOARD_REFRESH_SECONDS` | `3` | Optional auto-refresh interval for planned Phase 6 Streamlit UI (no new dependencies needed; uses installed `streamlit 1.69.0` & `pandas 3.1.2`) |
+| `DASHBOARD_REFRESH_SECONDS` | `3` | Default auto-refresh interval (`1–60 s`) for Phase 6 Streamlit UI (`dashboard/app.py`; uses installed `streamlit 1.69.0` & `pandas 3.1.2`, no new packages) |
 
 ---
 

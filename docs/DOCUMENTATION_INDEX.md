@@ -5,8 +5,8 @@
 | **Project Title** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
 | **Documentation Directory** | `docs/` |
-| **Current Phase** | Phase 6 — Dashboard Integration (Task 1 Completed — Planned Architecture Defined) |
-| **Application Status** | Phase 2–5 closed (`90/90 OK`); Phase 6 Streamlit dashboard **planned** (not implemented) |
+| **Current Phase** | Phase 6 — Dashboard Integration (Tasks 1 & 2 Completed) |
+| **Application Status** | Phase 2–6 implemented (simulation-only Streamlit dashboard + `90/90` regression OK) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -50,7 +50,7 @@ The project is structured across **10 development phases**. None of these phases
 | Phase 3 | Distance Measurement | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Closed (Approved Checkpoint `e090fbf`) |
 | Phase 4 | Fill Level Calculation | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Closed (Approved Checkpoint `d30ad71`) |
 | Phase 5 | Alert Logic | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Closed (Approved Checkpoint `c06d92e`) |
-| Phase 6 | Dashboard Integration | `DASHBOARD_AND_ANALYTICS.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `MODULES_AND_IMPLEMENTATION.md` | In Progress (Task 1 Completed — Planned) |
+| Phase 6 | Dashboard Integration | `DASHBOARD_AND_ANALYTICS.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `MODULES_AND_IMPLEMENTATION.md` | In Progress (Tasks 1 & 2 Completed) |
 | Phase 7 | Waste Collection Notification | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `MODULES_AND_IMPLEMENTATION.md` | Not Started |
 | Phase 8 | Data Logging | `DATABASE_DESIGN.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Not Started |
 | Phase 9 | Visualization | `DASHBOARD_AND_ANALYTICS.md`, `DATA_FLOW.md` | Not Started |

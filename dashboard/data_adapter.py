@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
 
@@ -30,6 +31,12 @@ from notifications import (
     NotificationEvent,
 )
 from simulator import SensorStatus, VirtualESP32Node, VirtualHCSR04Sensor, VirtualSensorConfig
+from storage import (
+    NotificationRepository,
+    SQLiteDatabase,
+    TelemetryRecord,
+    TelemetryRepository,
+)
 
 
 @dataclass(frozen=True)
@@ -62,6 +69,9 @@ class PipelineDashboardAdapter:
         distance_filter: MedianDistanceFilter | None = None,
         notification_engine: NotificationEngine | None = None,
         console_channel: ConsoleNotificationChannel | None = None,
+        database: SQLiteDatabase | None = None,
+        telemetry_repo: TelemetryRepository | None = None,
+        notification_repo: NotificationRepository | None = None,
     ) -> None:
         self._node = node
         self._validator = validator if validator is not None else DistanceValidator()
@@ -74,12 +84,44 @@ class PipelineDashboardAdapter:
         self._console_channel = (
             console_channel if console_channel is not None else ConsoleNotificationChannel()
         )
+        self._database = database
+        self._telemetry_repo = telemetry_repo
+        self._notification_repo = notification_repo
+        if self._database is not None:
+            if self._telemetry_repo is None:
+                self._telemetry_repo = TelemetryRepository(self._database)
+            if self._notification_repo is None:
+                self._notification_repo = NotificationRepository(self._database)
+        self._last_storage_error: str | None = (
+            self._database.last_error if self._database is not None else None
+        )
         self._runner = MeasurementRunner(
             node=self._node,
             validator=self._validator,
             distance_filter=self._filter,
         )
         self._latest_snapshots: tuple[BinSnapshot, ...] = ()
+
+    @property
+    def database_path(self) -> str | None:
+        """Return configured SQLite database path, if persistence is enabled."""
+        return self._database.db_path if self._database is not None else None
+
+    @property
+    def storage_available(self) -> bool:
+        """Return True when SQLite storage is configured and has no active error."""
+        if self._database is None:
+            return False
+        if self._database.last_error is not None:
+            return False
+        return self._last_storage_error is None
+
+    @property
+    def last_storage_error(self) -> str | None:
+        """Return the latest SQLite error message, if any."""
+        if self._last_storage_error is not None:
+            return self._last_storage_error
+        return self._database.last_error if self._database is not None else None
 
     @property
     def latest_snapshots(self) -> tuple[BinSnapshot, ...]:
@@ -125,6 +167,10 @@ class PipelineDashboardAdapter:
                 event = self._notification_engine.process(status_result, source=measured.source)
                 if event is not None:
                     self._console_channel.send(event)
+                    if self._notification_repo is not None:
+                        inserted = self._notification_repo.insert(event)
+                        if not inserted and self._notification_repo.last_error is not None:
+                            self._last_storage_error = self._notification_repo.last_error
 
                 is_valid = bool(measured.is_valid and fill_result.is_valid and status_result.is_valid)
                 error_msg = (
@@ -132,22 +178,41 @@ class PipelineDashboardAdapter:
                     or fill_result.error_message
                     or measured.error_message
                 )
-                snapshots.append(
-                    BinSnapshot(
-                        bin_id=bin_id,
-                        device_id=measured.device_id,
-                        source=measured.source,
-                        filtered_distance_cm=measured.filtered_distance_cm,
-                        bin_depth_cm=fill_result.bin_depth_cm,
-                        fill_percent=fill_result.fill_percent if is_valid else None,
-                        status=status_result.status if is_valid else BinStatus.UNKNOWN,
-                        previous_status=status_result.previous_status,
-                        status_changed=status_result.status_changed if is_valid else False,
-                        is_valid=is_valid,
-                        timestamp_utc=status_result.timestamp_utc,
-                        error_message=error_msg,
-                    )
+                snap = BinSnapshot(
+                    bin_id=bin_id,
+                    device_id=measured.device_id,
+                    source=measured.source,
+                    filtered_distance_cm=measured.filtered_distance_cm,
+                    bin_depth_cm=fill_result.bin_depth_cm,
+                    fill_percent=fill_result.fill_percent if is_valid else None,
+                    status=status_result.status if is_valid else BinStatus.UNKNOWN,
+                    previous_status=status_result.previous_status,
+                    status_changed=status_result.status_changed if is_valid else False,
+                    is_valid=is_valid,
+                    timestamp_utc=status_result.timestamp_utc,
+                    error_message=error_msg,
                 )
+                snapshots.append(snap)
+
+                if self._telemetry_repo is not None:
+                    record = TelemetryRecord(
+                        bin_id=snap.bin_id,
+                        device_id=snap.device_id,
+                        source=snap.source,
+                        raw_distance_cm=measured.raw_distance_cm,
+                        filtered_distance_cm=snap.filtered_distance_cm,
+                        bin_depth_cm=snap.bin_depth_cm,
+                        fill_percent=snap.fill_percent,
+                        status=snap.status,
+                        is_valid=snap.is_valid,
+                        reading_timestamp_utc=snap.timestamp_utc,
+                        error_message=snap.error_message,
+                    )
+                    row_id = self._telemetry_repo.insert(record)
+                    if row_id is None and self._telemetry_repo.last_error is not None:
+                        self._last_storage_error = self._telemetry_repo.last_error
+                    elif row_id is not None and self._database is not None and self._database.last_error is None:
+                        self._last_storage_error = None
             except Exception as exc:
                 snapshots.append(
                     BinSnapshot(
@@ -247,7 +312,133 @@ class PipelineDashboardAdapter:
         return pd.DataFrame(rows, columns=columns)
 
 
-def build_default_adapter() -> PipelineDashboardAdapter:
+    def get_historical_telemetry(
+        self,
+        bin_id: str | None = None,
+        start_utc: datetime | None = None,
+        end_utc: datetime | None = None,
+        limit: int = 100,
+    ) -> list[TelemetryRecord]:
+        """Query persisted telemetry without triggering sensor sampling."""
+        if self._telemetry_repo is None:
+            return []
+        if bin_id is not None:
+            records = self._telemetry_repo.get_by_bin_and_range(
+                bin_id=bin_id,
+                start_utc=start_utc,
+                end_utc=end_utc,
+                limit=limit,
+            )
+            records.reverse()  # newest-first for table display
+        else:
+            records = self._telemetry_repo.get_recent(limit=limit)
+            if start_utc is not None:
+                records = [r for r in records if r.reading_timestamp_utc >= start_utc]
+            if end_utc is not None:
+                records = [r for r in records if r.reading_timestamp_utc <= end_utc]
+        if self._telemetry_repo.last_error is not None:
+            self._last_storage_error = self._telemetry_repo.last_error
+        return records
+
+    def get_historical_notifications(
+        self,
+        bin_id: str | None = None,
+        limit: int = 100,
+    ) -> list[NotificationEvent]:
+        """Query persisted notification events without triggering sensor sampling."""
+        if self._notification_repo is None:
+            return []
+        events = self._notification_repo.get_recent(limit=limit, bin_id=bin_id)
+        if self._notification_repo.last_error is not None:
+            self._last_storage_error = self._notification_repo.last_error
+        return events
+
+    def get_storage_summary(self, bin_id: str | None = None) -> dict[str, int]:
+        """Return persisted record and status counts without triggering sampling."""
+        summary = {
+            "telemetry_count": 0,
+            "notification_count": 0,
+            "normal": 0,
+            "warning": 0,
+            "full": 0,
+            "unknown": 0,
+        }
+        if self._telemetry_repo is None or self._notification_repo is None:
+            return summary
+        summary["telemetry_count"] = self._telemetry_repo.count(bin_id=bin_id)
+        summary["notification_count"] = self._notification_repo.count(bin_id=bin_id)
+        for rec in self._telemetry_repo.get_recent(limit=1000, bin_id=bin_id):
+            summary[rec.status.value.lower()] += 1
+        return summary
+
+    @staticmethod
+    def historical_telemetry_dataframe(records: Sequence[TelemetryRecord]) -> pd.DataFrame:
+        columns = [
+            "Bin ID",
+            "Device ID",
+            "Source",
+            "Status",
+            "Raw Distance (cm)",
+            "Filtered Distance (cm)",
+            "Fill %",
+            "Valid",
+            "Reading Time (UTC)",
+            "Error",
+        ]
+        if not records:
+            return pd.DataFrame(columns=columns)
+        rows = [
+            {
+                "Bin ID": r.bin_id,
+                "Device ID": r.device_id,
+                "Source": r.source,
+                "Status": r.status.value,
+                "Raw Distance (cm)": f"{r.raw_distance_cm:.1f}" if r.raw_distance_cm is not None else "N/A",
+                "Filtered Distance (cm)": (
+                    f"{r.filtered_distance_cm:.1f}" if r.filtered_distance_cm is not None else "N/A"
+                ),
+                "Fill %": f"{r.fill_percent:.1f}%" if r.fill_percent is not None else "N/A",
+                "Valid": "Yes" if r.is_valid else "No",
+                "Reading Time (UTC)": r.reading_timestamp_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
+                "Error": r.error_message or "—",
+            }
+            for r in records
+        ]
+        return pd.DataFrame(rows, columns=columns)
+
+    @staticmethod
+    def historical_notifications_dataframe(events: Sequence[NotificationEvent]) -> pd.DataFrame:
+        columns = [
+            "Event Type",
+            "Bin ID",
+            "Status",
+            "Fill %",
+            "Correlation ID",
+            "Generated Time (UTC)",
+            "Message",
+        ]
+        if not events:
+            return pd.DataFrame(columns=columns)
+        rows = [
+            {
+                "Event Type": e.notification_type.value,
+                "Bin ID": e.bin_id,
+                "Status": e.status.value,
+                "Fill %": f"{e.fill_percent:.1f}%" if e.fill_percent is not None else "N/A",
+                "Correlation ID": e.notification_id[:8],
+                "Generated Time (UTC)": e.generated_at_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
+                "Message": e.message,
+            }
+            for e in events
+        ]
+        return pd.DataFrame(rows, columns=columns)
+
+
+def build_default_adapter(
+    *,
+    enable_persistence: bool = True,
+    db_path: str | Path | None = None,
+) -> PipelineDashboardAdapter:
     """Create the default simulation-only 4-bin adapter for the Streamlit UI."""
     device_id = "V-ESP32-SIM-01"
     node = VirtualESP32Node(device_id=device_id)
@@ -276,4 +467,8 @@ def build_default_adapter() -> PipelineDashboardAdapter:
         depths[bin_id] = depth_cm
 
     calculator = FillLevelCalculator(depths)
-    return PipelineDashboardAdapter(node=node, calculator=calculator)
+    database: SQLiteDatabase | None = None
+    if enable_persistence:
+        database = SQLiteDatabase(db_path=db_path)
+        database.initialize()
+    return PipelineDashboardAdapter(node=node, calculator=calculator, database=database)

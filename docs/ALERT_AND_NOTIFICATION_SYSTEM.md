@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 5 Classifier Implemented & Unit-Tested (Phase 5 Task 2) |
+| **Document Status** | Phase 5 Classifier Implemented & Integration-Tested (Phase 5 Task 4) |
 | **Last Updated** | 2026-12-29 |
 
 ---

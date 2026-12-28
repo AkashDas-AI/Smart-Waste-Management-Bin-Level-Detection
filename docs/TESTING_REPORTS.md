@@ -237,3 +237,16 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Compilation (`py_compile`) / Dependencies (`pip check`):** Both `exit code 0`
 - **New Coverage Added:** tight threshold neighbors (`49.999999`, `50.000001`, `79.999999`, `80.000001`), boolean fill percentages (`True`, `False`), naive & non-UTC (`UTC+05:30`) timestamps, whitespace `bin_id` & unknown-bin `reset()` no-op, direct `FULL → NORMAL` transition, and 3 consecutive invalid readings preserving last valid state.
 - **Defects Found:** None. No production code modified.
+
+### 2026-12-29 — Phase 5, Task 4: End-to-End Alert Logic Integration Test Report (Simulated)
+
+- **Test Type:** **End-to-end integration testing** (distinct from unit tests) covering `VirtualHCSR04Sensor / VirtualESP32Node → DistanceValidator → MedianDistanceFilter → MeasuredDistance → FillLevelCalculator → FillLevelResult → BinStatusClassifier → BinStatusResult`.
+- **Test File:** `tests/test_alert_integration.py` (`7` scenarios: A–G)
+- **Command:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+- **Exit Code:** `0`
+- **Result:** **`Ran 90 tests in 0.010s — OK`**
+  - Unit tests (`69`): `19` (Phase 2) + `20` (Phase 3) + `15` (Phase 4) + `15` (Phase 5)
+  - Integration tests (`21`): `7` (Phase 3) + `7` (Phase 4) + `7` (Phase 5)
+- **Compilation (`py_compile`) / Dependencies (`pip check`):** Both `exit code 0`
+- **Note on 100% fill in Scenario A:** `0.0 cm` distance is rejected upstream by Phase 3 (`< 2.0 cm` HC-SR04 blind zone), so Scenario A verified `25.0`, `49.9`, `50.0`, `79.9`, `80.0`, and `98.0%` (`2.0 cm` min valid sensor distance) through the live pipeline; exact `100.0% → FULL` is already covered in `tests/test_alert_classifier.py`.
+- **Production Changes Required:** None (tests-only commit).

@@ -4,8 +4,8 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Database Engine** | SQLite 3 (Planned) |
-| **Document Status** | Blueprint (Pre-Execution) |
+| **Database Engine** | SQLite 3 (`sqlite3` stdlib — **Planned**) |
+| **Document Status** | Phase 8 Architecture Defined — **Planned (Not Implemented Yet)** |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -171,4 +171,64 @@ Logs when a full/near-full bin is emptied (either manually logged or inferred fr
 2. **Time-Window Trend:** `SELECT recorded_at, fill_percentage, distance_cm FROM bin_readings WHERE bin_id = ? AND recorded_at >= ? ORDER BY recorded_at ASC`.
 3. **Alert History:** Filter `alerts` by `bin_id`, `new_status`, or `is_resolved`.
 4. **Concurrency Note:** Enable SQLite WAL mode (`PRAGMA journal_mode = WAL;`) if both the MQTT subscriber (writer) and dashboard (reader) access the database concurrently.
-5. **Retention Note:** Future phases may aggregate or prune raw `bin_readings` older than a configurable window (e.g., 30–90 days) to keep the database file compact.
+---
+
+## 6. Phase 8 Version 1 Implementation Schema (Planned — Not Implemented Yet)
+
+> **Status:** **Architecture & Design Only** — no SQLite code or database tests exist yet. Uses Python stdlib `sqlite3` (zero new dependencies) at `SQLITE_DB_PATH` (default `data/smart_waste.db`, git-ignored by `*.db`). Schema version tracked via `PRAGMA user_version = 1;`.
+
+### 6.1 Integration Point
+
+`PipelineDashboardAdapter.sample_once()` persists each `BinSnapshot` and any emitted `NotificationEvent` immediately after Phase 5/7 evaluation, without duplicating calculations or changing existing behavior. Viewing historical records in Streamlit executes read-only queries and **never triggers sensor sampling**.
+
+### 6.2 Tables
+
+#### `telemetry_logs` (append-only; **both valid and invalid readings stored**)
+Invalid readings (`UNKNOWN` / outages) are stored with `is_valid = 0` and `NULL` for missing numeric fields so downtime is fully auditable.
+
+| Column | Type | Constraints / Notes |
+| :--- | :--- | :--- |
+| `id` | `INTEGER` | `PRIMARY KEY AUTOINCREMENT` |
+| `bin_id` | `TEXT` | `NOT NULL` |
+| `device_id` | `TEXT` | `NOT NULL` |
+| `source` | `TEXT` | `NOT NULL` (`"virtual_esp32_hcsr04"`) |
+| `filtered_distance_cm` | `REAL` | Nullable (`NULL` if invalid/missing) |
+| `bin_depth_cm` | `REAL` | Nullable |
+| `fill_percent` | `REAL` | Nullable (`NULL` if invalid/missing) |
+| `status` | `TEXT` | `NOT NULL` (`NORMAL` / `WARNING` / `FULL` / `UNKNOWN`) |
+| `is_valid` | `INTEGER` | `NOT NULL CHECK (is_valid IN (0, 1))` |
+| `reading_timestamp_utc` | `TEXT` | `NOT NULL` (ISO-8601 UTC) |
+| `logged_at_utc` | `TEXT` | `NOT NULL` (ISO-8601 UTC) |
+| `error_message` | `TEXT` | Nullable |
+
+#### `notification_events` (append-only; **never mutates required events**)
+`COLLECTION_RESOLVED` is inserted as a separate row sharing `notification_id`.
+
+| Column | Type | Constraints / Notes |
+| :--- | :--- | :--- |
+| `event_id` | `TEXT` | `PRIMARY KEY` (enforces duplicate prevention) |
+| `notification_id` | `TEXT` | `NOT NULL` (shared correlation ID) |
+| `bin_id` | `TEXT` | `NOT NULL` |
+| `notification_type` | `TEXT` | `NOT NULL CHECK (notification_type IN ('COLLECTION_REQUIRED', 'COLLECTION_RESOLVED'))` |
+| `message` | `TEXT` | `NOT NULL` |
+| `fill_percent` | `REAL` | Nullable |
+| `status` | `TEXT` | `NOT NULL` |
+| `reading_timestamp_utc` | `TEXT` | `NOT NULL` (ISO-8601 UTC) |
+| `generated_at_utc` | `TEXT` | `NOT NULL` (ISO-8601 UTC) |
+| `source` | `TEXT` | `NOT NULL` |
+| `logged_at_utc` | `TEXT` | `NOT NULL` (ISO-8601 UTC) |
+
+### 6.3 Indexes
+
+- `idx_telemetry_bin_time ON telemetry_logs(bin_id, reading_timestamp_utc DESC)`
+- `idx_telemetry_time ON telemetry_logs(reading_timestamp_utc DESC)`
+- `idx_telemetry_status_time ON telemetry_logs(status, reading_timestamp_utc DESC)`
+- `idx_notif_bin_time ON notification_events(bin_id, generated_at_utc DESC)`
+- `idx_notif_corr_id ON notification_events(notification_id)`
+
+### 6.4 Lifecycle, Transactions & Failure Handling
+
+- **Transactions:** Parameterized `?` SQL inside context-managed transactions (`with conn:`) with automatic rollback on error; `PRAGMA journal_mode = WAL;` and `PRAGMA busy_timeout = 5000;`.
+- **Duplicate prevention:** `event_id PRIMARY KEY` rejects duplicate event writes cleanly.
+- **Failure isolation:** `sqlite3.Error` / `OSError` failures are caught, recorded in `last_error`, and surfaced in the dashboard without crashing simulation or corrupting in-memory `NotificationEngine` state.
+- **Multi-bin isolation:** Every row is keyed by `bin_id`; queries filter independently per bin.

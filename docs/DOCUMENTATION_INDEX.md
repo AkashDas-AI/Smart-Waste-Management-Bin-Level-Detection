@@ -5,8 +5,8 @@
 | **Project Title** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
 | **Documentation Directory** | `docs/` |
-| **Current Phase** | Phase 7 — Waste Collection Notification (Final Audit Completed — Awaiting Closure Approval) |
-| **Application Status** | Phase 2–7 implemented & integration-tested (`131/131 OK`); simulation-only Version 1 |
+| **Current Phase** | Phase 8 — Data Logging (Task 1 Completed — Planned SQLite Architecture) |
+| **Application Status** | Phase 2–7 closed (`131/131 OK`); Phase 8 SQLite logging **planned** (not implemented) |
 | **Last Updated** | 2026-12-29 |
 
 ---
@@ -51,8 +51,8 @@ The project is structured across **10 development phases**. None of these phases
 | Phase 4 | Fill Level Calculation | `SENSOR_MEASUREMENT_AND_CALIBRATION.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Closed (Approved Checkpoint `d30ad71`) |
 | Phase 5 | Alert Logic | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Closed (Approved Checkpoint `c06d92e`) |
 | Phase 6 | Dashboard Integration | `DASHBOARD_AND_ANALYTICS.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `MODULES_AND_IMPLEMENTATION.md` | Closed (Approved Checkpoint `d1bec2c`) |
-| Phase 7 | Waste Collection Notification | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `MODULES_AND_IMPLEMENTATION.md` | Audit Completed — Awaiting Approval |
-| Phase 8 | Data Logging | `DATABASE_DESIGN.md`, `DATA_FLOW.md`, `TESTING_REPORTS.md` | Not Started |
+| Phase 7 | Waste Collection Notification | `ALERT_AND_NOTIFICATION_SYSTEM.md`, `SYSTEM_ARCHITECTURE.md`, `DATA_FLOW.md`, `MODULES_AND_IMPLEMENTATION.md` | Closed (Approved Checkpoint `253e482`) |
+| Phase 8 | Data Logging | `DATABASE_DESIGN.md`, `DATA_FLOW.md`, `SYSTEM_ARCHITECTURE.md`, `TESTING_REPORTS.md` | In Progress (Task 1 Completed — Planned) |
 | Phase 9 | Visualization | `DASHBOARD_AND_ANALYTICS.md`, `DATA_FLOW.md` | Not Started |
 | Phase 10 | GitHub Upload | `EXECUTION_LOG.md`, `TESTING_REPORTS.md`, `DEBUGGING_AND_KNOWN_ISSUES.md` | Not Started |
 

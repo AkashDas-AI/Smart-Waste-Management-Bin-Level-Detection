@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Project** | Smart Waste Management & Bin Level Detection System |
 | **Author** | Akash Das |
-| **Document Status** | Phase 7 Notification Subsystem Implemented (Phase 7 Task 2 — Simulation-Only) |
+| **Document Status** | Phase 8 SQLite Persistence Architecture Defined — Planned (Phase 8 Task 1) |
 | **Last Updated** | 2026-12-29 |
 
 ---

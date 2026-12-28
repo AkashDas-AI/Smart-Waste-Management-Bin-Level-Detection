@@ -334,3 +334,8 @@ Every phase will be validated using clearly defined pass/fail checks before movi
 - **Git Audit:** `67` commits prior to audit checkpoint; `0` non-`Akash Das` authors; `.venv/` ignored; no remote; clean working tree.
 - **Defects Found:** None. No production code changed.
 - **Recommendation:** **APPROVE** Phase 7 closure (pending independent review; Phase 8 not started).
+
+### 2026-12-29 — Phase 8, Task 1: SQLite Data Logging Architecture (Planned Tests Only)
+
+- **Validation Type:** Architecture & design review only — **no SQLite code or tests implemented yet**.
+- **Planned Test Strategy (temporary DBs only):** schema creation & reopening (`PRAGMA user_version = 1`), telemetry valid/invalid inserts & reads (`NULL` for missing numeric fields), multi-bin & UTC timestamp ordering, `COLLECTION_REQUIRED`/`COLLECTION_RESOLVED` persistence & `notification_id` correlation, duplicate `event_id` rejection, transaction rollback & write failure, unavailable DB behavior, dashboard historical queries without sensor sampling, and full Phase 2–7 regression compatibility.

@@ -37,6 +37,7 @@ All files use **FULL CAPITAL LETTERS** with descriptive names and no numerical p
 | [EXECUTION_LOG.md](EXECUTION_LOG.md) | Chronological log of all completed actions, phase milestones, and documentation updates | Active |
 | [TESTING_REPORTS.md](TESTING_REPORTS.md) | Test strategy, validation checklists, and per-phase test execution reports | Active (`148/148 OK`) |
 | [DEBUGGING_AND_KNOWN_ISSUES.md](DEBUGGING_AND_KNOWN_ISSUES.md) | Active/resolved issue tracker, troubleshooting guide, and debugging checklists | Initialized |
+| [BEGINNER_SETUP_GUIDE.md](BEGINNER_SETUP_GUIDE.md) | Step-by-step setup, running, testing, and troubleshooting guide for new contributors | Active |
 
 ---
 

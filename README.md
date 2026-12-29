@@ -387,6 +387,7 @@ Detailed public technical documentation is maintained inside [`docs/`](docs/DOCU
 | [EXECUTION_LOG.md](docs/EXECUTION_LOG.md) | Chronological development and audit log |
 | [TESTING_REPORTS.md](docs/TESTING_REPORTS.md) | Test strategy, per-phase reports, browser & runtime evidence |
 | [DEBUGGING_AND_KNOWN_ISSUES.md](docs/DEBUGGING_AND_KNOWN_ISSUES.md) | Issue register, accepted constraints, troubleshooting guide |
+| [BEGINNER_SETUP_GUIDE.md](docs/BEGINNER_SETUP_GUIDE.md) | Step-by-step installation, execution, testing, and troubleshooting guide |
 
 ## Known Limitations
 

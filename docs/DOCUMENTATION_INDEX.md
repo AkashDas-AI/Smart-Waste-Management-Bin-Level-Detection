@@ -44,7 +44,7 @@ All files use **FULL CAPITAL LETTERS** with descriptive names and no numerical p
 
 The project is structured across **10 development phases**. Phases **1–9 are completed and audited**; **Phase 10 (GitHub Upload)** has not started yet.
 
-> **Private Study Materials:** Personal interview-preparation notes live under `docs/interview-preparation/` and are intentionally excluded from Git tracking via `.gitignore`. Visual evidence assets (`12` PNGs, `SCREENSHOT_INDEX.md`, and read-only CSV exports) live in [`../images/`](../images/SCREENSHOT_INDEX.md).
+> **Private Study Materials:** Personal interview-preparation notes live under `docs/interview-preparation/` and are intentionally excluded from Git tracking via `.gitignore`. Visual evidence assets (`12` PNGs, `SCREENSHOT_INDEX.md`, and read-only CSV exports) live in [`../images/`](../images/SCREENSHOT_INDEX.md). Automated CI runs via [`.github/workflows/python-ci.yml`](../.github/workflows/python-ci.yml) on pushes/PRs to `main` and manual `workflow_dispatch` (Python `3.11`, `pip check`, `py_compile -W error`, and `unittest`).
 
 | Phase | Focus Area | Primary Docs Updated | Status |
 | :--- | :--- | :--- | :--- |

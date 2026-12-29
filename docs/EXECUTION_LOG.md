@@ -467,3 +467,9 @@ This log maintains a chronological record of every development action, implement
 - **Author:** Akash Das
 - **Summary:** Completed full pre-Phase 10 consistency audit across source code, tests, config, `.gitignore`, `README.md`, `LICENSE`, all 14 public docs in `docs/`, private `docs/interview-preparation/` (git-ignored), `images/` (`12` PNGs + `SCREENSHOT_INDEX.md` + `2` CSV exports — **confirmed tracked in commit `af8139e`**), and real `data/smart_waste.db` (`303104` bytes, `772` telemetry, `5` notifications, `integrity_check = ok`, git-ignored). Updated stale pre-execution headers/banners across 7 public docs (`DOCUMENTATION_INDEX.md`, `MODULES_AND_IMPLEMENTATION.md`, `TESTING_REPORTS.md`, `SYSTEM_ARCHITECTURE.md`, `HARDWARE_AND_CIRCUIT_DIAGRAM.md`, `DATABASE_DESIGN.md`, `MQTT_COMMUNICATION.md`). No production code modified; no files deleted; nothing staged or committed.
 - **Next Step:** Stop and wait for review & explicit approval before committing documentation corrections and beginning **Phase 10 — GitHub Upload**.
+
+### 2026-12-29 — Phase 10, Task 4: GitHub Actions CI Workflow Added (Uncommitted — Pending Review)
+
+- **Author:** Akash Das
+- **Summary:** Created `.github/workflows/python-ci.yml` (`actions/checkout@v7`, `actions/setup-python@v7`, Python `3.11`, `permissions: contents: read`, `timeout-minutes: 10`) running `pip install -r requirements.txt`, `python -m pip check`, `python -W error -m py_compile`, and `python -m unittest discover -s tests -v` on pushes/PRs to `main` and `workflow_dispatch`. Added Python CI status badge to `README.md` (with `YOUR_GITHUB_USERNAME` placeholder until Task 5 repo creation) and documented CI in `DOCUMENTATION_INDEX.md`. No Docker, Mosquitto, secrets, or deployment steps.
+- **Note:** Validated locally only; no GitHub-hosted workflow run has occurred yet. Changes intentionally left **uncommitted** awaiting review and approval.

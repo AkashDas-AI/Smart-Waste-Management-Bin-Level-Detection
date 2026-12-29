@@ -7,7 +7,7 @@
 ![SQLite](https://img.shields.io/badge/Database-SQLite%203%20(WAL)-003B57?logo=sqlite&logoColor=white)
 ![MQTT](https://img.shields.io/badge/Protocol-MQTT%20(Standalone%20Verified)-660066)
 ![Eclipse Mosquitto](https://img.shields.io/badge/Broker-Eclipse%20Mosquitto%202.1-3C5280)
-[![Python CI](https://github.com/YOUR_GITHUB_USERNAME/Smart-Waste-Management-Bin-Level-Detection/actions/workflows/python-ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/Smart-Waste-Management-Bin-Level-Detection/actions/workflows/python-ci.yml)
+[![Python CI](https://github.com/AkashDas-AI/Smart-Waste-Management-Bin-Level-Detection/actions/workflows/python-ci.yml/badge.svg)](https://github.com/AkashDas-AI/Smart-Waste-Management-Bin-Level-Detection/actions/workflows/python-ci.yml)
 
 - **Project Author:** Akash Das
 - **Status:** Version 1 Implementation Completed (Phases 1 to 9)
